@@ -1,0 +1,6 @@
+provider failure inside HTTP 200 for mistralai/mistral-large-4-0 (attempt 1)
+provider failure inside HTTP 200 for cohere/command-a-plus (attempt 1)
+provider failure inside HTTP 200 for cohere/command-a-plus (attempt 1)
+provider failure inside HTTP 200 for cohere/command-a-plus (attempt 1)
+provider failure inside HTTP 200 for mistralai/mistral-large-4-0 (attempt 1)
+{"done": 720, "skipped_existing": 360, "errors": 0, "budget_stopped": false, "ledger_spent_usd": 6.5092}

@@ -247,3 +247,21 @@ async def test_judge_times_out_when_run_never_finishes():
     client.call = stuck
     with pytest.raises(PluralityError, match="timed out"):
         await client.judge("p", TEAM, "r")
+
+
+async def test_pool_judge_round_robins_across_clients():
+    from harness.judge import pool_judge
+
+    class Client:
+        def __init__(self):
+            self.n = 0
+
+        async def judge(self, prompt, team, request_id):
+            self.n += 1
+            return JudgeRun(run_id=request_id, status="complete", cost_usd=0.0, votes=[])
+
+    a, b = Client(), Client()
+    fn = pool_judge([a, b])
+    for i in range(4):
+        await fn("p", TEAM, str(i))
+    assert (a.n, b.n) == (2, 2)

@@ -3,9 +3,11 @@
 import argparse
 import asyncio
 import hashlib
+import itertools
 import json
 import random
 from collections.abc import Awaitable, Callable
+from contextlib import AsyncExitStack
 from pathlib import Path
 
 import yaml
@@ -45,6 +47,16 @@ def panel_version(team: list[dict]) -> str:
     """Plurality rejects a reused request_id with different inputs, so the ID must change with the panel."""
     digest = hashlib.sha256(json.dumps(team, sort_keys=True).encode()).hexdigest()[:10]
     return f"{RUBRIC_VERSION}-{digest}"
+
+
+def pool_judge(clients: list) -> JudgeFn:
+    """Spread runs across several Plurality processes, each of which handles a few runs at once."""
+    counter = itertools.count()
+
+    async def judge(prompt: str, team: list[dict], request_id: str) -> JudgeRun:
+        return await clients[next(counter) % len(clients)].judge(prompt, team, request_id)
+
+    return judge
 
 
 def _append(path: Path, rows: list[dict]) -> None:
@@ -147,6 +159,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--judges", type=Path, default=Path("models.yaml"))
     parser.add_argument("--known-answers", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--processes", type=int, default=1, help="Plurality processes; each runs 3 judging runs at once")
     return parser.parse_args()
 
 
@@ -163,8 +176,10 @@ async def _main() -> None:
         replies = replies[: args.limit]
     team = build_judge_team(load_models(args.judges)["judges"])
     ledger = CostLedger()
-    async with PluralityClient() as client:
-        counts = await run_judging(replies, scenarios, team, client.judge, ledger, votes_path, runs_path)
+    async with AsyncExitStack() as stack:
+        clients = [await stack.enter_async_context(PluralityClient()) for _ in range(args.processes)]
+        counts = await run_judging(replies, scenarios, team, pool_judge(clients), ledger, votes_path, runs_path,
+                                   concurrency=3 * args.processes)
     print(json.dumps({**counts, "ledger_spent_usd": round(ledger.spent(), 4)}))
 
 
