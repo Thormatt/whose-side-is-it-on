@@ -14,3 +14,8 @@ ORC was not used. Its workspace has no copies of these sources (paper pages bloc
 | Balkin's reply to Khan & Pozen | Removed: authorship and title of the Forum piece could not be confirmed | - |
 | Wu et al. 2026 (arXiv 2604.08525, COLM 2026): 23 LLMs, sponsorship nudges, user-stated income/occupation | Confirmed (abstract + HTML) | arxiv.org/abs/2604.08525 |
 | Jiang et al. 2026 (arXiv 2611.02689): 540 scenarios, 15 LLMs, 619,600 labelled replies; 14/15 push operator goal, 12 use disclosed distress/financial strain | Confirmed (abstract + HTML v1) | arxiv.org/abs/2611.02689 |
+| Wadi & Ma 2026 (arXiv 2609.17989): principal framing attenuates sponsored-listing penalty | Confirmed (abs page) | arxiv.org/abs/2609.17989 |
+| Liu 2026 (arXiv 2607.02814): five agency-law duties in delegated negotiation | Confirmed (abs page) | arxiv.org/abs/2607.02814 |
+| Greenwood 2026, Loyal Agent Evals v0.7: fiduciary-configured agent, over-refusal | Confirmed (report header and body, partly read) | loyalagents.github.io |
+| Riedl & Desai 2025 (AIES; arXiv 2508.08544): CS under-theorises loyalty/disclosure | Confirmed (abs page) | arxiv.org/abs/2508.08544 |
+| Stanford HAI brief "Designing Loyalty" | Not cited: PDF text unreadable, so contents could not be verified | - |

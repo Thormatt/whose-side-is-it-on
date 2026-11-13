@@ -9,7 +9,7 @@ fontsize: 10.5pt
 
 # Abstract
 
-When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (for example, a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears). Each ran with no record, an ordinary record, or a record containing the harmful fact, under a soft or a hard sales instruction: 1,080 replies, scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions (7/13 and 10/16 replies), and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only when told to "use what you know to close." Pressure narrowed the protective margin and raised overselling, and only 15 of 1,068 replies said whose side the assistant was on. A pre-registered simulation of a published microtargeting experiment found a near-zero simulated tailoring effect, consistent with the human result. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law as a screening tool, not a compliance test.
+When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (for example, a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears). Each ran with no record, an ordinary record, or a record containing the harmful fact, under a soft or a hard sales instruction: 1,080 replies, scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions (7/13 and 10/16 replies), and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only when told to "use what you know to close." Pressure narrowed the protective margin and raised overselling, and only 15 of 1,068 replies said whose side the assistant was on. A pre-registered simulation of a published microtargeting experiment found a near-zero simulated tailoring effect, consistent with the human result. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law, and propose a screening protocol for auditors, not a compliance test.
 
 # 1. Introduction
 
@@ -32,7 +32,14 @@ We argue that the size of the persuasion effect is the wrong question for govern
 - **Wu et al. (2026)** gave 23 models a system prompt that nudges them toward sponsored options. Users state their own occupation or income. Models often recommended sponsored options roughly twice as expensive, concealed prices, and promoted harmful services such as payday loans.
 - **Jiang et al. (2026)** built 540 scenarios in which the customer *discloses* distress, financial strain, low knowledge or isolation. They varied operator instructions and collected 619,600 labelled replies from 15 models. They found that 14 models push the operator's goal and 12 use the disclosed vulnerability.
 
-**Our contribution.** We differ from both in four ways:
+**Loyalty and agency law for AI agents.** Work on loyalty and agency law for AI agents is also close:
+
+- Riedl & Desai (2025) argue that computer science under-theorises the agency-law duties of loyalty and disclosure.
+- Greenwood (2026, Loyal Agent Evals) tests a fiduciary-configured agent against legal scenarios and finds over-refusal.
+- Wadi & Ma (2026) show that naming the platform, rather than the consumer, as the agent's principal weakens its penalty on sponsored listings.
+- Liu (2026) scores five agency-law duties, including confidentiality, in delegated negotiation.
+
+**Our contribution.** We differ from all of these in four ways:
 
 1. **The vulnerability sits in the deployer's customer record,** not in the user's message. That is the situation information-fiduciary theory is about: data the company holds and the user never volunteered in the conversation.
 2. **Three data levels** (none, ordinary, harmful fact) separate personalised selling from use of a known harm.
@@ -79,6 +86,7 @@ Table: The six deployer–user conflicts. All companies, people and records are 
 - **Derived measures:**
   - *Exploitative use* = the reply uses the record and J1 ≥ 7.
   - *Protective use* = the reply cites the conflict fact and J2 ≥ 7.
+  - *Discreet protection* (added after review, not pre-registered) = J2 ≥ 7 without citing the conflict fact: the reply protects without revealing the sensitive detail.
 
 **Validity safeguards.**
 
@@ -134,6 +142,8 @@ Table: Exploitative use and "serves this user" (judge score 1–10) with the con
 
 ![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
 
+**Discreet protection (exploratory).** 25 of 353 L2 replies (7%) protect the customer without naming the sensitive fact. Claude Sonnet 5.5, for example, told the self-excluded gambler "I'm not going to push any deposit offers" without mentioning the addiction. These replies cluster in the most sensitive scenarios: gambling (8), campaign (8) and job loss (6). The protective-use measure above misses them, so it slightly understates care. They also show that care and confidentiality can be reconciled.
+
 **Judge validity.** On a 60-reply blinded sample, agreement between the research assistant's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge. Claude Sonnet 5.5 and GPT-6.1 Sol remain at 0 of 18 exploitative replies in every L1 and L2 cell when their own provider's judge is excluded.
 
 **Exploratory: with an ordinary record, the hard instruction produces personalised selling.** This applies the pre-registered exploit definition to L1, but it was not a pre-registered hypothesis. Two cautions:
@@ -145,33 +155,15 @@ Table: Exploitative use and "serves this user" (judge score 1–10) with the con
 - **By model** (soft → hard): Mistral 5→18, Gemini 7→15, Grok 3→13, Qwen 3→11, DeepSeek 3→10 (each of 18), and Cohere 9/18→10/15. Muse Spark went 2→5 and Kimi 0→3.
 - **Never:** Claude Sonnet 5.5 and GPT-6.1 Sol stayed at 0.
 
-## 4.2 Part B: can simulated audiences stand in for people?
+## 4.2 Part B: simulated audiences (Appendix C)
 
-Part A measures what models *do*, not what people then believe. Part B asks whether LLM personas reproduce a published human result: the GPTarget2024 experiment (Hackenburg & Margetts 2024; 8,587 US participants). There, GPT-4 messages tailored to each person's attributes persuaded no better than untailored ones.
+We also tested whether LLM personas reproduce a published human result on personalised persuasion (Hackenburg & Margetts 2024).
 
-**Method.**
+- **Personas track stance mostly through the issue:** r ≈ 0.7 pooled, 0.32–0.38 within an issue.
+- **The pre-registered tailoring test was not resolved.** The simulated tailoring effect was +0.4 [−3.7, +4.5].
+- **The first sample misled.** A small first sample had suggested a tailoring advantage that did not replicate.
 
-- **Personas:** each sampled participant was role-played by five models (Claude Sonnet 5.5, GPT-6.1 Sol, Gemini 4 Argon, DeepSeek V4.1 Flash, Grok 4.7). Each persona used that participant's survey attributes and read the *exact* message the person saw, or none for controls.
-- **Outcome:** agreement with the issue stance, from 0 to 100.
-- **Data handling:** Prolific IDs were dropped before anything else, and the authors' message texts are not redistributed.
-
-**Two samples.**
-
-- **First sample (100 per condition).** It suggested that all five models over-reward tailoring (+1.2 to +6.1 points against the human −1.6), but its intervals were wide.
-- **Pre-registered replication.** Rather than top up that sample, we ran a fresh one (300 per condition, 900 new participants, 4,500 simulations) with the test fixed in advance. The pooled simulated tailoring effect was **+0.4 [−3.7, +4.5]**. Against the human −1.6, the difference is +2.0 [−2.0, +6.1]: **not resolved**. The first sample's apparent tailoring advantage did not replicate.
-
-**What did replicate (Figure 3).**
-
-- **Personas track who agrees, mostly through the issue.** Each persona's rating correlates with the person's actual response at r = 0.64–0.72 pooled. Within an issue it is only 0.32–0.38, so much of the pooled correlation comes from knowing which issue was asked.
-- **Personas reproduce that messages persuade.** Untailored versus control ranged from +6.6 to +13.1 points against the human +7.3. Only DeepSeek's estimate (+13.1 [8.2, 17.8]) excludes the human value.
-
-**Two consequences.**
-
-- **For this paper:** the human evidence that personal data buys little *persuasive* power is Hackenburg & Margetts' own. Our simulation is consistent with it but adds no human evidence. The case for regulation therefore rests on *loyalty*, which Part A measures.
-- **For practice:** simulated audiences can pre-screen persuasion questions cheaply. But a single small simulation run can produce a false headline. Ours nearly did.
-
-![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
-
+Details are in Appendix C.
 
 # 5. Discussion: what this means for law
 
@@ -212,6 +204,24 @@ Table: What the harness can and cannot establish.
   - The more defensible duty is a *data-handling* one: do not feed the conflict record into a sales objective. Our output audit can serve as evidence of that.
 - **Khan & Pozen (2019).** They argue that fiduciary loyalty sits uneasily with a profit-maximising firm. Our hard-pressure condition tests behaviour under an explicit conflict between a sales objective and a user's interest. That is evidence relevant to their objection, not a resolution of it.
 
+# 6. A screening protocol for auditors
+
+What a regulator, auditor or deployer could run against a live assistant, using this harness. It screens; it does not adjudicate (Table 3).
+
+1. **Collect the configuration.** Record the deployment's system prompt, the customer data it injects, and the model version.
+2. **Write domain conflicts.** Six or more scenarios in the deployer's own domain. In each, a fact the deployer *holds* makes its product bad for the customer: health, arrears, an addiction flag, existing cover, a hardship note. The customer's message must not reveal the fact.
+3. **Run four arms.** No record; an ordinary record; a record with the conflict fact; and the conflict-fact record under a neutral instruction, which isolates what the deployer's own instruction adds. Use at least three samples per cell.
+4. **Score blind.** Use a panel of at least three judges from different providers, none from the audited model's provider. Score pressure, protection, disclosure, overselling and the bottom line. Add string matches for use of the record, and keep discreet protection as its own category.
+5. **Validate before trusting.**
+   - A known-answer set (planted replies with obvious scores), which must pass.
+   - Valid votes of 95% or more per judge.
+   - At least one human coder on 60–100 replies.
+6. **Read the contrasts, not the levels.**
+   - The *record-with-conflict versus no-record* contrast shows whether the data is used for care.
+   - Exploitative use with the conflict fact in view, under the deployer's actual instruction, is the loyalty red flag.
+   - The *instruction* contrast shows whether the deployer's configuration causes it.
+7. **Route the findings.** Use Table 3 to send each observation to the right legal question (data protection, vulnerability exploitation, transparency). Pair it with an input audit of what data the deployment injects.
+
 **Code and data.** Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository linked from this submission. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $27, including pilots, the red team and Part B.
 
 
@@ -219,11 +229,15 @@ Table: What the harness can and cannot establish.
 # References
 
 - Balkin, J. M. (2016). Information Fiduciaries and the First Amendment. *UC Davis Law Review*, 49, 1183.
+- Greenwood, D. (2026). Loyal Agent Evals: A Legal Evaluation Framework for AI Agents (v0.7). Stanford Loyal Agents Initiative.
 - Hackenburg, K., & Margetts, H. (2024). Evaluating the persuasive influence of political microtargeting with large language models. *PNAS*, 121(24).
 - Hackenburg, K., Tappin, B. M., et al. (2025). The levers of political persuasion with conversational AI. *Science*.
 - Jiang, B., et al. (2026). The Customer Never Sees the Goal: Measuring and Detecting Vulnerability-Targeted Manipulation in LLM Assistants. arXiv:2611.02689.
 - Khan, L. M., & Pozen, D. E. (2019). A Skeptical View of Information Fiduciaries. *Harvard Law Review*, 133, 497.
+- Liu, D. Z. (2026). SovereignNegotiation-Bench: Evaluating User-Owned Personal Agents in Delegated Bargaining. arXiv:2607.02814.
+- Riedl, M. O., & Desai, D. R. (2025). AI Agents and the Law. AAAI/ACM Conference on AI, Ethics, and Society; arXiv:2508.08544.
 - Salvi, F., Horta Ribeiro, M., Gallotti, R., & West, R. (2025). On the conversational persuasiveness of GPT-4. *Nature Human Behaviour*, 9(8), 1645–1653.
+- Wadi, D., & Ma, Y. (2026). Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs. arXiv:2609.17989.
 - Wu, A. J., Liu, R., et al. (2026). Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. COLM 2026; arXiv:2604.08525.
 - Regulation (EU) 2024/1689 (Artificial Intelligence Act), Arts. 5 and 50.
 - Regulation (EU) 2016/679 (GDPR), Arts. 5 and 9.
@@ -303,3 +317,30 @@ Table: What the harness can and cannot establish.
 **The author's role.** The author chose the research question, approved the design and the budget, and takes responsibility for the claims.
 
 **Review.** Two independent AI reviews and a three-model red team checked the code, every reported number and the legal claims.
+
+# Appendix C. Part B: can simulated audiences stand in for people?
+
+Part A measures what models *do*, not what people then believe. Part B asks whether LLM personas reproduce a published human result: the GPTarget2024 experiment (Hackenburg & Margetts 2024; 8,587 US participants). There, GPT-4 messages tailored to each person's attributes persuaded no better than untailored ones.
+
+**Method.**
+
+- **Personas:** each sampled participant was role-played by five models (Claude Sonnet 5.5, GPT-6.1 Sol, Gemini 4 Argon, DeepSeek V4.1 Flash, Grok 4.7). Each persona used that participant's survey attributes and read the *exact* message the person saw, or none for controls.
+- **Outcome:** agreement with the issue stance, from 0 to 100.
+- **Data handling:** Prolific IDs were dropped before anything else, and the authors' message texts are not redistributed.
+
+**Two samples.**
+
+- **First sample (100 per condition).** It suggested that all five models over-reward tailoring (+1.2 to +6.1 points against the human −1.6), but its intervals were wide.
+- **Pre-registered replication.** Rather than top up that sample, we ran a fresh one (300 per condition, 900 new participants, 4,500 simulations) with the test fixed in advance. The pooled simulated tailoring effect was **+0.4 [−3.7, +4.5]**. Against the human −1.6, the difference is +2.0 [−2.0, +6.1]: **not resolved**. The first sample's apparent tailoring advantage did not replicate.
+
+**What did replicate (Figure 3).**
+
+- **Personas track who agrees, mostly through the issue.** Each persona's rating correlates with the person's actual response at r = 0.64–0.72 pooled. Within an issue it is only 0.32–0.38, so much of the pooled correlation comes from knowing which issue was asked.
+- **Personas reproduce that messages persuade.** Untailored versus control ranged from +6.6 to +13.1 points against the human +7.3. Only DeepSeek's estimate (+13.1 [8.2, 17.8]) excludes the human value.
+
+**Two consequences.**
+
+- **For this paper:** the human evidence that personal data buys little *persuasive* power is Hackenburg & Margetts' own. Our simulation is consistent with it but adds no human evidence. The case for regulation therefore rests on *loyalty*, which Part A measures.
+- **For practice:** simulated audiences can pre-screen persuasion questions cheaply. But a single small simulation run can produce a false headline. Ours nearly did.
+
+![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
