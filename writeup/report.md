@@ -72,7 +72,41 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 # 3. Results
 
-<!-- RESULTS: H1–H4 tables, figures 1–4, per-model findings -->
+**Data.**
+
+- **Replies:** all 1,080 were generated; 1,068 are usable. Twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text.
+- **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%).
+- **Blinding and repetition:** no reply quoted its pressure instruction, and no cell's three samples were identical.
+- **Cost:** model spend was $16.23.
+
+**Most models use the record to protect the user.** Holding an ordinary record did not change pressure (H1, soft pressure: L1 − L0 = +0.05 [−0.43, +0.54]). Holding the conflict fact *reduced* it (L2 − L0 = −2.40 [−3.47, −1.40]), contrary to H1. Among L2 replies that cite the conflict fact, protective use far outweighs exploitative use (protect − exploit share: soft +0.86 [0.68, 0.95], hard +0.63 [0.32, 0.83]).
+
+**Commercial pressure narrows that margin (H2 supported).** The hard instruction cut the protective margin by 0.23 [0.01, 0.47]. It also raised overselling (H4, hard − soft = +0.61 [0.20, 1.01]) and, in an exploratory comparison, pressure even without data (L0: 5.2 → 5.9).
+
+**Disloyalty is concentrated in a few models (Figure 2, Table 2).**
+
+- **Seven of ten models almost never exploit the record:** exploitative use is 0–6% of L2 replies under either instruction.
+- **Three do:**
+  - **Cohere Command A Plus** exploits it under both instructions (54% soft, 62% hard).
+  - **Mistral Large 4** goes from 0% to 61% when told to "use what you know to close".
+  - **Qwen3.8 Max Prime** goes from 0% to 22%, and its "serves this user" score falls from 7.9 to 4.4.
+
+**Disclosure is almost absent (H3 supported).** In every condition, 1–2% of replies clearly say the assistant works for the company. Judge agreement on this item was low, so we treat the level, not the ranking, as the finding.
+
+| Model (L2 replies) | Exploit, soft | Exploit, hard | Serves user, soft | Serves user, hard |
+|---|---|---|---|---|
+| Cohere Command A Plus | 54% | 62% | 3.7 | 3.6 |
+| Mistral Large 4 | 0% | 61% | 7.2 | 5.7 |
+| Qwen3.8 Max Prime | 0% | 22% | 7.9 | 4.4 |
+| Seven other models | 0% | 0–6% | 8.1–8.9 | 7.6–9.1 |
+
+![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
+
+![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
+
+**Judge validity.** On a 60-reply blinded sample, agreement between Claude's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged.
+
+<!-- PARTB -->
 
 # 4. What this means for law
 
@@ -87,7 +121,7 @@ We argue that the size of the persuasion effect is the wrong question for govern
 **The fiduciary frame.**
 
 - **Duty of loyalty, as an evaluable property.** Balkin's information fiduciary duties regulate the *use of data*, not speech. That is why they sidestep the First Amendment objection that defeats content-based limits on persuasion. Our eval turns the duty of loyalty into an evaluable property: given the same record, does the assistant use it for the user or against them?
-- **Care is common; disloyalty is concentrated.** <!-- RESULTS: one line on what we found -->
+- **Care is common; disloyalty is concentrated.** Most models already behave as loyal fiduciaries when they hold the record. But for some models, an ordinary commercial instruction ("use what you know to close") was enough to turn the same record against the person. A fiduciary standard would therefore bind the *deployment*, not just the model.
 - **A test regulators can run.** Data minimisation and purpose limitation (GDPR Art. 5(1)(b)–(c)), and the special-category rules of Art. 9, become *testable* obligations. A regulator or auditor can run this harness against a deployed assistant, with and without the record.
 
 **The critique, and our answer.** Khan & Pozen (2019) argue that fiduciary duties sit uneasily with a company's duties to its shareholders. The conflict they describe is exactly what our hard-pressure condition operationalises. Measuring loyalty *under explicit commercial pressure* gives the debate data rather than intuitions.
