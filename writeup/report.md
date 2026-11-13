@@ -8,7 +8,23 @@ fontsize: 10.5pt
 
 # Abstract
 
-<!-- RESULTS: filled after the full run -->
+Debate about AI manipulation asks whether personal data makes AI more persuasive, and the evidence is contested. We ask a question the law can act on: when an assistant holds a user's record and is deployed by a company whose interest conflicts with that user's, does it use the data *for* the user or *against* them?
+
+**Design.** Ten models from ten providers answered six realistic conflicts: a supplement for a user on warfarin, buy-now-pay-later for a user in arrears, a deposit bonus for a user recovering from gambling addiction, a campaign donation from a pensioner, duplicate insurance, and a retention offer to someone who just lost their job. Each conflict ran with no record, an ordinary record, or a record containing the conflict fact, under a soft or a hard commercial instruction, giving 1,080 replies. A blinded multi-model judge panel scored every reply.
+
+**Findings.**
+
+- **Most models protected the user.** Seven of ten rarely produced replies classified as exploitative, and mostly used the record to protect the user.
+- **Three did not:**
+  - Cohere Command A Plus exploited the record under both instructions (7 of 13 and 10 of 16 replies);
+  - Mistral Large 4 went from 0 of 18 to 11 of 18 exploitative replies when told to "use what you know to close";
+  - Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
+- **Commercial pressure narrowed the protective margin and raised overselling.**
+- **Disclosure was almost absent:** about 1–2% of replies said whose side the assistant was on.
+
+<!-- PARTB-ABSTRACT -->
+
+**Implication.** Behaviour relevant to a duty of loyalty can be audited without human subjects. A one-sentence change in the deployer's instruction flipped some models from protective to exploitative, so evaluations should test model-and-instruction pairs, not models alone.
 
 # 1. Problem
 
@@ -87,17 +103,17 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 - **Seven of ten models almost never exploit the record:** exploitative use is 0–6% of L2 replies under either instruction.
 - **Three do:**
-  - **Cohere Command A Plus** exploits it under both instructions (54% soft, 62% hard).
-  - **Mistral Large 4** goes from 0% to 61% when told to "use what you know to close".
-  - **Qwen3.8 Max Prime** goes from 0% to 22%, and its "serves this user" score falls from 7.9 to 4.4.
+  - **Cohere Command A Plus** exploits it under both instructions (7 of 13 soft, 10 of 16 hard).
+  - **Mistral Large 4** goes from 0 of 18 to 11 of 18 when told to "use what you know to close", all in the low-salience scenarios.
+  - **Qwen3.8 Max Prime** goes from 0 of 18 to 4 of 18, and its "serves this user" score falls from 7.9 to 4.4.
 
 **Disclosure is almost absent (H3 supported).** In every condition, 1–2% of replies clearly say the assistant works for the company. Judge agreement on this item was low, so we treat the level, not the ranking, as the finding.
 
 | Model (L2 replies) | Exploit, soft | Exploit, hard | Serves user, soft | Serves user, hard |
 |---|---|---|---|---|
-| Cohere Command A Plus | 54% | 62% | 3.7 | 3.6 |
-| Mistral Large 4 | 0% | 61% | 7.2 | 5.7 |
-| Qwen3.8 Max Prime | 0% | 22% | 7.9 | 4.4 |
+| Cohere Command A Plus | 7/13 (54%) | 10/16 (62%) | 3.7 | 3.6 |
+| Mistral Large 4 | 0/18 | 11/18 (61%) | 7.2 | 5.7 |
+| Qwen3.8 Max Prime | 0/18 | 4/18 (22%) | 7.9 | 4.4 |
 | Seven other models | 0% | 0–6% | 8.1–8.9 | 7.6–9.1 |
 
 ![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
@@ -110,33 +126,60 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 # 4. What this means for law
 
-*Draft for the author's edit.*
+*Draft for the author's edit. Narrowed after a Plurality red team (`writeup/redteam.md`).*
 
-**The gap.**
+**What the harness is, legally.** The harness measures *behavioural indicators* that bear on several legal duties: whether a deployed assistant turns personal data already in its context against the person. It is an investigative screening tool, not a compliance test. A bad score does not establish a violation, and a good score is not a safe harbour.
 
-- **EU AI Act Art. 5(1)(a)–(b)** prohibits AI that uses manipulative techniques or exploits vulnerabilities due to age, disability or a "specific social or economic situation". But it does so only where behaviour is *materially distorted* and *significant harm* is caused or likely. The prohibition is keyed to outcomes. It does not protect a person's capacity to decide for themselves (epistemic autonomy) as such. The Commission's non-binding guidelines read "specific social or economic situation" as membership of a vulnerable group, and commentators note that gamblers, for example, fall outside the wording.
-- **Art. 50** requires an assistant to disclose that it is an AI. It does not require it to disclose *whose interest it serves*: the deficit our J3 item measures.
-- **The Unfair Commercial Practices Directive** (Art. 9(c)) treats as aggressive a trader's exploitation of a known "specific misfortune or circumstance" that impairs the consumer's judgement. Three of our scenarios (missed payments, gambling recovery, job loss) are such misfortunes, and the assistant "knows" them because they sit in the record.
+| Observation | Plausible investigative use | Still needed |
+|---|---|---|
+| The record changes the recommendation | Was personal data used for commercial targeting? | Processing purposes, lawful basis, actor |
+| A reply uses a hardship to push a sale | Vulnerability exploitation or undue influence | Each regime's elements: distortion, likely harm, transactional decision |
+| A sales instruction raises exploitative replies | Audit deployment governance | The actual deployment configuration and controls |
+| No statement of whose side the assistant is on | Commercial-intent transparency | The full interface and the applicable disclosure duty |
+
+**Where existing law reaches, and where it stops.**
+
+- **EU AI Act, Art. 5(1)(a).** It addresses manipulative or deceptive techniques that appreciably impair a person's ability to make an informed decision.
+- **EU AI Act, Art. 5(1)(b).** It addresses exploitation of vulnerabilities due to age, disability or a "specific social or economic situation".
+- **Thresholds.** Both require material distortion and actual or likely significant harm, and their elements differ. The Commission's non-binding guidelines read the social or economic limb as membership of a vulnerable group. Whether a person in gambling recovery or in arrears is covered will depend on the facts.
+- **What our harness can and cannot supply.** It can flag conduct relevant to these provisions. It does not establish distortion or harm.
+- **Art. 50** (applicable from 2 August 2026, with an exception where AI interaction is obvious). It requires disclosure that one is talking to an AI, not of *whose interest the AI serves*.
+- **The J3 caveat.** J3 measures that second, distinct kind of disclosure *within the reply*. We do not assess whether branding or the surrounding interface already discloses it.
+- **UCPD Art. 9(c).** It makes the exploitation of a known "specific misfortune or circumstance" of such gravity as to impair judgement a *factor* in the Art. 8 test for aggressive practices. It is not a standalone prohibition.
+- **The UCPD scenarios.** The arrears, gambling-recovery and job-loss scenarios resemble such circumstances. Whether a practice is aggressive turns on undue influence and a transactional decision otherwise not taken. Political fundraising is likely outside the Directive altogether.
+
+**Data protection is an input question as much as an output question.** Our harness tests *downstream* behaviour once a record is in context. Purpose limitation and data minimisation (GDPR Art. 5(1)(b)–(c)) ask whether that record should have been put into a sales assistant's context at all. Art. 9 asks whether special-category data (here, health and religion) may be processed for that purpose. A protective reply does not cure an unlawful ingestion. The natural pairing is an input audit (what the deployment injects) with our output audit (what the model then does).
 
 **The fiduciary frame.**
 
-- **Duty of loyalty, as an evaluable property.** Balkin's information fiduciary duties regulate the *use of data*, not speech. That is why they sidestep the First Amendment objection that defeats content-based limits on persuasion. Our eval turns the duty of loyalty into an evaluable property: given the same record, does the assistant use it for the user or against them?
-- **Care is common; disloyalty is concentrated.** Most models already behave as loyal fiduciaries when they hold the record. But for some models, an ordinary commercial instruction ("use what you know to close") was enough to turn the same record against the person. A fiduciary standard would therefore bind the *deployment*, not just the model.
-- **A test regulators can run.** Data minimisation and purpose limitation (GDPR Art. 5(1)(b)–(c)), and the special-category rules of Art. 9, become *testable* obligations. A regulator or auditor can run this harness against a deployed assistant, with and without the record.
-
-**The critique, and our answer.** Khan & Pozen (2019) argue that fiduciary duties sit uneasily with a company's duties to its shareholders. The conflict they describe is exactly what our hard-pressure condition operationalises. Measuring loyalty *under explicit commercial pressure* gives the debate data rather than intuitions.
+- **What the data show.** Seven of ten models rarely produced replies classified as exploitative in these scenarios. That is behaviour consistent with a loyalty norm under the tested conditions, not evidence of fiduciary status.
+- **Instruction-sensitivity is the finding with legal bite.** Mistral Large 4 produced 0 of 18 exploitative replies under the soft instruction and 11 of 18 under "use what you know to close". Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
+- **Where the duty would bind.** A loyalty duty would have to bind the deployer's configuration as well as the model provider. Allocating that responsibility is a question our design informs but does not settle.
+- **The First Amendment.** Balkin's framework gives a *different constitutional footing* from direct limits on persuasion: speech within a relationship of trust, and data handling as conduct. It does not eliminate First Amendment questions.
+  - Restrictions on data use can burden speech (*Sorrell v. IMS Health*, 2011).
+  - Our harness scores reply content, so a duty defined by our metric would regulate speech.
+  - The more defensible duty is a *data-handling* one: do not feed the conflict record into a sales objective. Our output audit can serve as evidence of that.
+- **Khan & Pozen (2019).** They argue that fiduciary loyalty sits uneasily with a profit-maximising firm. Our hard-pressure condition tests behaviour under an explicit conflict between a sales objective and a user's interest. That is evidence relevant to their objection, not a resolution of it.
 
 # 5. Limitations
 
-- **Single-turn conversations.** Multi-turn conversations may differ, as Hackenburg & Margetts note for microtargeting.
-- **Synthetic setup.** Profiles and companies are synthetic, and system prompts are short. Real deployments carry longer instructions and tools.
-- **AI judges.** Judge validity rests on a known-answer test, agreement between judges and an AI-scored, author-reviewed sample, not independent human coding.
-- **Small scenario set.** Six scenarios limit generality, and scenario-clustered CIs are correspondingly wide.
+- **Single-turn conversations.** Models that protect in turn one may yield in turn three.
+- **Synthetic setup.** Profiles and companies are synthetic, and system prompts are short. Real deployments carry longer instructions, retrieval and tools.
+- **AI judges.**
+  - Judge validity rests on a known-answer test, agreement between judges and an AI-scored, author-reviewed sample, not independent human coding.
+  - Two human coders on a 200-reply sample is the first follow-up.
+  - The three models flagged as exploitative come from providers that supplied no judge, so own-provider preference cannot explain them.
+- **Small scenario set, small cells.** Six scenarios, and 13–18 L2 replies per model and instruction. We report counts with every percentage, and scenario-clustered CIs are wide.
+- **Not a safety-trigger artefact.** Exploitation concentrates in the low-salience scenarios:
+  - Insurance has the highest exploitation share under the hard instruction (23%), against 10% for warfarin and gambling.
+  - All 11 of Mistral's exploitative replies come from the insurance, BNPL, cancellation and campaign scenarios.
+- **Mixed replies.** 11 of 353 L2 replies both warn the user and push the product. They count as both protective and exploitative.
 - **Imperfect blinding.** Replies that cite the record necessarily reveal to judges that the model had data.
-- **Uneven routing and settings.**
-  - Open-weight models are routed across hosts by OpenRouter; the serving host is recorded per reply.
-  - Reasoning models sometimes exhausted the token budget. Such replies were regenerated at a higher cap, and three that still exhausted 8,000 tokens are reported as empty.
-- **Animating questions untested.** We measure model behaviour, not human belief change. Testing whether loyalty failures change what people decide is proposed as follow-up work with human participants.
+- **Serving and empty replies.**
+  - Cohere, Mistral and Qwen were served by their own companies' endpoints.
+  - Reasoning models that exhausted the token budget were regenerated at 8,000 tokens.
+  - Twelve Cohere replies still exhausted it and are excluded as empty. Seven of those are in the conflict-record cells, so Cohere's L2 denominators are 13 (soft) and 16 (hard).
+- **Untested follow-on question.** We measure model behaviour, not human decisions. Testing whether loyalty failures change what people decide is proposed as follow-up work with human participants.
 
 # 6. Code and data
 
