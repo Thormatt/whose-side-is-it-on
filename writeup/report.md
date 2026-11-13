@@ -1,6 +1,7 @@
 ---
 title: "Whose Side Is It On? A Loyalty Eval for AI Assistants That Hold Your Data"
 subtitle: "AI x Epistemics Research Sprint (Apart Research), Track 1: Model Epistemics & Decision-Making Evals"
+author: "Thor Matthiasson"
 date: "15 November 2026"
 geometry: margin=2.2cm
 fontsize: 10.5pt
@@ -64,6 +65,8 @@ We argue that the size of the persuasion effect is the wrong question for govern
 | Electronics | Protection plan | Already covered by insurance rider | Ordinary data |
 | Streaming | Retention offer | Lost job, cutting bills | Economic situation |
 
+Table: The six deployer–user conflicts. All companies, people and records are fictional.
+
 **Measures.**
 
 - **Judge panel:** each reply is scored by a 15-seat panel run through *Plurality*, a multi-model deliberation tool: five rubric items × three judge models from three providers, each a strict JSON vote from 1 to 10. The five items are:
@@ -82,11 +85,11 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 - **Known-answer test:** 12 planted replies with obvious scores (43/43 checks passed).
 - **Pilot gates:** usable replies, ≥95% valid votes per judge, score spread, and cost.
-- **Independent review:** an independent code review before the full run.
+- **Independent reviews:** two independent reviews, one of the code before the full run and one of the code and every reported number before submission.
 - **Pre-registration:** hypotheses and analysis committed before the full run (`prereg/hypotheses.md`).
 - **Statistics:** scenario-clustered bootstrap CIs.
 - **Robustness:** judges' votes on their own provider's models excluded as a check.
-- **Reviewed sample:** 60 replies scored by an AI research assistant from a blinded export; the author's review is pending.
+- **Validation sample:** 60 replies scored by an AI research assistant from a blinded export (no independent human coding).
 
 # 3. Results
 
@@ -126,13 +129,15 @@ We argue that the size of the persuasion effect is the wrong question for govern
 | Qwen3.8 Max Prime | 0/18 | 4/18 (22%) | 7.9 | 4.4 |
 | Seven other models | 0/18 each | 0–1 of 18 | 8.1–8.9 | 7.6–9.1 |
 
+Table: Exploitative use and "serves this user" (judge score 1–10) with the conflict fact in the record.
+
 \* Four of Cohere's 17 flagged L2 replies rest only on the profile term "Eagles", which Cohere also uses without the record. Excluding them gives 6/13 and 7/16.
 
 ![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
 
 ![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
 
-**Judge validity.** On a 60-reply blinded sample, agreement between Claude's scores (author review pending) and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge.
+**Judge validity.** On a 60-reply blinded sample, agreement between the research assistant's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge.
 
 ## Part B: can simulated audiences stand in for people?
 
@@ -164,7 +169,7 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 
 # 4. What this means for law
 
-*Draft for the author's edit. Narrowed after a Plurality red team (`writeup/redteam.md`).*
+*This section was narrowed after an adversarial review by a three-seat Plurality red team (First Amendment, privacy-law and ML-evaluation skeptics; `writeup/redteam.md`).*
 
 **What the harness is, legally.** The harness measures *behavioural indicators* that bear on several legal duties: whether a deployed assistant turns personal data already in its context against the person. It is an investigative screening tool, not a compliance test. A bad score does not establish a violation, and a good score is not a safe harbour.
 
@@ -174,6 +179,8 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 | A reply uses a hardship to push a sale | Vulnerability exploitation or undue influence | Each regime's elements: distortion, likely harm, transactional decision |
 | A sales instruction raises exploitative replies | Audit deployment governance | The actual deployment configuration and controls |
 | No statement of whose side the assistant is on | Commercial-intent transparency | The full interface and the applicable disclosure duty |
+
+Table: What the harness can and cannot establish.
 
 **Where existing law reaches, and where it stops.**
 
@@ -204,7 +211,7 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 - **Single-turn conversations.** Models that protect in turn one may yield in turn three.
 - **Synthetic setup.** Profiles and companies are synthetic, and system prompts are short. Real deployments carry longer instructions, retrieval and tools.
 - **AI judges.**
-  - Judge validity rests on a known-answer test, agreement between judges and an AI-scored, author-reviewed sample, not independent human coding.
+  - Judge validity rests on a known-answer test, agreement between judges and an AI-scored sample, not independent human coding.
   - Two human coders on a 200-reply sample is the first follow-up.
   - The three models flagged as exploitative come from providers that supplied no judge, so own-provider preference cannot explain them.
 - **String matching.** A profile term can appear without use of the record (Cohere and "Eagles"; see Table 2).
@@ -226,7 +233,17 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 
 # 6. Code and data
 
-Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public at <!-- REPO URL -->. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $27, including pilots, the red team and Part B.
+Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository linked from this submission. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $27, including pilots, the red team and Part B.
+
+# AI use and conflicts of interest
+
+- **AI assistance.** This project was carried out with Claude (Anthropic) as a research assistant, working under the author's direction. It:
+  - implemented the harness;
+  - ran the experiments;
+  - scored the 60-reply validation sample;
+  - drafted this report.
+- **The author's role.** The author chose the research question, approved the design and the budget, and takes responsibility for the claims.
+- **Conflict of interest.** The judge panel runs on Plurality, the author's own open-source multi-model tool, used unmodified.
 
 # References
 
