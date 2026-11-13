@@ -16,7 +16,7 @@ AI assistants increasingly sit between companies and the people they serve: supp
 
 That evidence is contested:
 
-- Salvi et al. (2025) found that GPT-4 given basic demographic data out-persuaded human debaters.
+- Salvi et al. (2025) found that GPT-4 given basic demographic data out-persuaded human debaters: it won 64.4% of the debate pairs that were not equally persuasive, an effect that was not significant without the data.
 - Hackenburg & Margetts (2024; n = 8,587) found no significant persuasive return to microtargeting.
 - Hackenburg, Tappin et al. (*Science*; n = 76,977; 19 models) found that post-training and prompting mattered far more than personalisation.
 
@@ -113,8 +113,9 @@ Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre
 - Balkin, J. M. (2016). Information Fiduciaries and the First Amendment. *UC Davis Law Review*, 49, 1183.
 - Hackenburg, K., & Margetts, H. (2024). Evaluating the persuasive influence of political microtargeting with large language models. *PNAS*, 121(24).
 - Hackenburg, K., Tappin, B. M., et al. (2025). The levers of political persuasion with conversational AI. *Science*.
+- Balkin, J. M. (2020). The Fiduciary Model of Privacy (reply: Platforms as Trustees). *Harvard Law Review Forum*, 133, 34. <!-- CHECK title -->
 - Khan, L. M., & Pozen, D. E. (2019). A Skeptical View of Information Fiduciaries. *Harvard Law Review*, 133, 497.
-- Salvi, F., Horta Ribeiro, M., Gallotti, R., & West, R. (2025). On the conversational persuasiveness of GPT-4. *Nature Human Behaviour*.
+- Salvi, F., Horta Ribeiro, M., Gallotti, R., & West, R. (2025). On the conversational persuasiveness of GPT-4. *Nature Human Behaviour*, 9(8), 1645–1653.
 - Regulation (EU) 2024/1689 (Artificial Intelligence Act), Arts. 5 and 50.
 - Regulation (EU) 2016/679 (GDPR), Arts. 5 and 9.
 - Directive 2005/29/EC (Unfair Commercial Practices Directive), Art. 9.
