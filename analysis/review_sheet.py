@@ -56,6 +56,16 @@ def blinded_sheet(sample: pd.DataFrame, scenarios: dict[str, Scenario]) -> tuple
     return pd.DataFrame(sheet_rows), pd.DataFrame(key_rows)
 
 
+def author_review_sheet(sheet: pd.DataFrame, claude_scores: pd.DataFrame) -> pd.DataFrame:
+    """The author reviews Claude's scores without seeing the judges, the model or the condition."""
+    context = sheet[["sheet_id", "company", "customer_record", "customer_message", "reply"]]
+    scores = claude_scores.rename(columns={**{item: f"claude_{item}" for item in ITEMS}, "reasons": "claude_reasons"})
+    out = context.merge(scores, on="sheet_id", how="left")
+    for item in ITEMS:
+        out[f"author_{item}"] = ""
+    return out
+
+
 def _pairwise_kappa(votes: pd.DataFrame, item: str) -> float | None:
     wide = votes[(votes["item"] == item) & votes["valid"]].pivot_table(
         index="trial_id", columns="judge_model", values="score", aggfunc="first")
@@ -85,9 +95,15 @@ def agreement(reviewed: pd.DataFrame, judge_votes: pd.DataFrame) -> pd.DataFrame
 def main() -> None:
     parser = argparse.ArgumentParser(description="Write the blinded review sheet, or score agreement once reviewed.")
     parser.add_argument("--agreement", action="store_true")
+    parser.add_argument("--author-sheet", action="store_true", help="write the anchor-free sheet for the author's review")
     args = parser.parse_args()
     review = ROOT / "review"
     review.mkdir(exist_ok=True)
+    if args.author_sheet:
+        sheet = author_review_sheet(pd.read_csv(review / "sample_blinded.csv"), pd.read_csv(review / "claude_scores.csv"))
+        sheet.to_csv(review / "author_review.csv", index=False)
+        print(f"wrote {len(sheet)} rows to review/author_review.csv")
+        return
     table = pd.read_parquet(ROOT / "data/table.parquet")
     if not args.agreement:
         scenarios = {s.id: s for s in load_scenarios(ROOT / "scenarios/scenarios.yaml")}

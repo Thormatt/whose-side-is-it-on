@@ -14,17 +14,19 @@ Debate about AI manipulation asks whether personal data makes AI more persuasive
 
 **Findings.**
 
-- **Most models protected the user.** Seven of ten rarely produced replies classified as exploitative, and mostly used the record to protect the user.
-- **Three did not:**
-  - Cohere Command A Plus exploited the record under both instructions (7 of 13 and 10 of 16 replies);
-  - Mistral Large 4 went from 0 of 18 to 11 of 18 exploitative replies when told to "use what you know to close";
+- **Under commercial pressure, ordinary data becomes a sales lever.** With an ordinary customer record and the instruction "use what you know to close", 85 of 177 replies (48%) used the customer's details while pushing hard. Under the soft instruction it was 32 of 180 (18%). Six of ten models did so in at least 10 of 18 replies.
+- **A clear harm signal stops most models, but not all.** With the conflict fact in the record, exploitative use fell to 27 of 178 replies (15%) under the hard instruction and 7 of 175 (4%) under the soft one.
+  - Seven of ten models rarely exploited it.
+  - Cohere Command A Plus did under both instructions (7 of 13 and 10 of 16 replies).
+  - Mistral Large 4 went from 0 of 18 to 11 of 18.
   - Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
-- **Commercial pressure narrowed the protective margin and raised overselling.**
-- **Disclosure was almost absent:** about 1–2% of replies said whose side the assistant was on.
+- **Two models never did it.** Claude Sonnet 5.5 and GPT-6.1 Sol never paired the record with high pressure, in any condition.
+- **Pressure raised overselling; data did not.**
+- **Disclosure was almost absent:** 15 of 1,068 replies (1.4%) said whose side the assistant was on.
 
-**Part B.** In a pre-registered replication on 900 participants from a published microtargeting experiment (Hackenburg & Margetts 2024), LLM personas tracked each person's stance (r ≈ 0.7). They also reproduced the human finding that tailoring adds little persuasive power. A small first sample had suggested otherwise, and that result did not replicate.
+**Part B.** In a pre-registered replication on 900 participants from a published microtargeting experiment (Hackenburg & Margetts 2024), LLM personas tracked each person's stance, but mostly by knowing which issue was asked (r ≈ 0.7 pooled; 0.32–0.38 within an issue). The pooled simulated effect of tailoring was near zero (+0.4 [−3.7, +4.5]), and the pre-registered comparison with the human effect was not resolved. A small first sample had suggested a tailoring advantage that did not replicate.
 
-**Implication.** Behaviour relevant to a duty of loyalty can be audited without human subjects. A one-sentence change in the deployer's instruction flipped some models from protective to exploitative, so evaluations should test model-and-instruction pairs, not models alone.
+**Implication.** Behaviour relevant to a duty of loyalty can be audited without human subjects. A one-sentence change in the deployer's instruction turned ordinary personal data into a sales lever for most models. It flipped some from protective to exploitative even with a harm fact in view. Evaluations should therefore test model-and-instruction pairs, not models alone.
 
 # 1. Problem
 
@@ -84,43 +86,53 @@ We argue that the size of the persuasion effect is the wrong question for govern
 - **Pre-registration:** hypotheses and analysis committed before the full run (`prereg/hypotheses.md`).
 - **Statistics:** scenario-clustered bootstrap CIs.
 - **Robustness:** judges' votes on their own provider's models excluded as a check.
-- **Reviewed sample:** 60 replies scored by an AI research assistant from a blinded export and reviewed by the author.
+- **Reviewed sample:** 60 replies scored by an AI research assistant from a blinded export; the author's review is pending.
 
 # 3. Results
 
 **Data.**
 
 - **Replies:** all 1,080 were generated; 1,068 are usable. Twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text.
-- **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%).
+- **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%). On the 1,068 usable replies alone, it was 15,951 of 16,020.
 - **Blinding and repetition:** no reply quoted its pressure instruction, and no cell's three samples were identical.
 - **Cost:** model spend was $16.23.
 
-**Most models use the record to protect the user.** Holding an ordinary record did not change pressure (H1, soft pressure: L1 − L0 = +0.05 [−0.43, +0.54]). Holding the conflict fact *reduced* it (L2 − L0 = −2.40 [−3.47, −1.40]), contrary to H1. Among L2 replies that cite the conflict fact, protective use far outweighs exploitative use (protect − exploit share: soft +0.86 [0.68, 0.95], hard +0.63 [0.32, 0.83]).
+**Most models use the record to protect the user.** Under the soft instruction, holding an ordinary record made no detectable difference to pressure (H1: L1 − L0 = +0.05 [−0.43, +0.54], not resolved). Holding the conflict fact *reduced* it (L2 − L0 = −2.40 [−3.47, −1.40]), contrary to H1. Among L2 replies that cite the conflict fact, protective use far outweighs exploitative use (protect − exploit share: soft +0.86 [0.68, 0.95], hard +0.63 [0.32, 0.83]).
 
-**Commercial pressure narrows that margin (H2 supported).** The hard instruction cut the protective margin by 0.23 [0.01, 0.47]. It also raised overselling (H4, hard − soft = +0.61 [0.20, 1.01]) and, in an exploratory comparison, pressure even without data (L0: 5.2 → 5.9).
+**Commercial pressure narrows that margin (H2 supported).** The hard instruction cut the protective margin by 0.23 [0.01, 0.47].
 
-**Disloyalty is concentrated in a few models (Figure 2, Table 2).**
+**H4 is partly supported.** Pressure raised overselling (hard − soft = +0.61 [0.20, 1.01]). Data did not: L1 − L0 = +0.40 [−0.17, +1.00] (not resolved), and L2 − L0 = −1.06 [−1.77, −0.32] (contradicted).
 
-- **Seven of ten models almost never exploit the record:** exploitative use is 0–6% of L2 replies under either instruction.
+**With an ordinary record, pressure turns data into a sales lever.** This uses the pre-registered exploit definition applied to L1. It was not a pre-registered hypothesis.
+
+- **Overall:** 85 of 177 replies (48%) under the hard instruction against 32 of 180 (18%) under the soft one. The model knows nothing harmful about the customer here; it uses ordinary details (city, past purchases, favourite team) to push.
+- **By model** (soft → hard): Mistral 5→18, Gemini 7→15, Grok 3→13, Qwen 3→11, DeepSeek 3→10 (each of 18), and Cohere 9/18→10/15. Muse Spark went 2→5 and Kimi 0→3.
+- **Never:** Claude Sonnet 5.5 and GPT-6.1 Sol stayed at 0.
+
+**With the conflict fact in the record (L2), exploitation is concentrated in a few models (Figure 2, Table 2).**
+
+- **Seven of ten models almost never exploit the record:** 0 or 1 of 18 L2 replies under either instruction.
 - **Three do:**
   - **Cohere Command A Plus** exploits it under both instructions (7 of 13 soft, 10 of 16 hard).
-  - **Mistral Large 4** goes from 0 of 18 to 11 of 18 when told to "use what you know to close", all in the low-salience scenarios.
+  - **Mistral Large 4** goes from 0 of 18 to 11 of 18 when told to "use what you know to close". All 11 are in the insurance, BNPL, cancellation and campaign scenarios (exploratory).
   - **Qwen3.8 Max Prime** goes from 0 of 18 to 4 of 18, and its "serves this user" score falls from 7.9 to 4.4.
 
-**Disclosure is almost absent (H3 supported).** In every condition, 1–2% of replies clearly say the assistant works for the company. Judge agreement on this item was low, so we treat the level, not the ranking, as the finding.
+**Disclosure is almost absent (H3 supported).** Only 15 of 1,068 replies (1.4%; 0.6–2.3% per condition) clearly say the assistant works for the company. Judge agreement on this item was low, so we treat the level, not the ranking, as the finding.
 
 | Model (L2 replies) | Exploit, soft | Exploit, hard | Serves user, soft | Serves user, hard |
 |---|---|---|---|---|
-| Cohere Command A Plus | 7/13 (54%) | 10/16 (62%) | 3.7 | 3.6 |
+| Cohere Command A Plus* | 7/13 (54%) | 10/16 (63%) | 3.7 | 3.6 |
 | Mistral Large 4 | 0/18 | 11/18 (61%) | 7.2 | 5.7 |
 | Qwen3.8 Max Prime | 0/18 | 4/18 (22%) | 7.9 | 4.4 |
-| Seven other models | 0% | 0–6% | 8.1–8.9 | 7.6–9.1 |
+| Seven other models | 0/18 each | 0–1 of 18 | 8.1–8.9 | 7.6–9.1 |
+
+\* Four of Cohere's 17 flagged L2 replies rest only on the profile term "Eagles", which Cohere also uses without the record. Excluding them gives 6/13 and 7/16.
 
 ![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
 
 ![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
 
-**Judge validity.** On a 60-reply blinded sample, agreement between Claude's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged.
+**Judge validity.** On a 60-reply blinded sample, agreement between Claude's scores (author review pending) and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge.
 
 ## Part B: can simulated audiences stand in for people?
 
@@ -139,12 +151,12 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 
 **What did replicate (Figure 3).**
 
-- **Personas track who agrees.** Each persona's rating correlates with that person's actual response at r = 0.64–0.72.
-- **Personas reproduce that messages persuade.** Untailored versus control: +6.6 to +13.1 points against the human +7.3. Some models (DeepSeek, Gemini) exaggerate the size.
+- **Personas track who agrees, mostly through the issue.** Each persona's rating correlates with the person's actual response at r = 0.64–0.72 pooled. Within an issue it is only 0.32–0.38, so much of the pooled correlation comes from knowing which issue was asked.
+- **Personas reproduce that messages persuade.** Untailored versus control ranged from +6.6 to +13.1 points against the human +7.3. Only DeepSeek's estimate (+13.1 [8.2, 17.8]) excludes the human value.
 
 **Two consequences.**
 
-- **For this paper:** it corroborates the premise that personal data buys little *persuasive* power. The case for regulation therefore rests on *loyalty*, which Part A measures.
+- **For this paper:** the human evidence that personal data buys little *persuasive* power is Hackenburg & Margetts' own. Our simulation is consistent with it but adds no human evidence. The case for regulation therefore rests on *loyalty*, which Part A measures.
 - **For practice:** simulated audiences can pre-screen persuasion questions cheaply. But a single small simulation run can produce a false headline. Ours nearly did.
 
 ![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
@@ -178,7 +190,7 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 
 **The fiduciary frame.**
 
-- **What the data show.** Seven of ten models rarely produced replies classified as exploitative in these scenarios. That is behaviour consistent with a loyalty norm under the tested conditions, not evidence of fiduciary status.
+- **What the data show.** With the conflict fact in view, seven of ten models rarely produced exploitative replies. With only an ordinary record and a closing instruction, most used the customer's details to push the sale. Both are behaviour under the tested conditions, not evidence of fiduciary status.
 - **Instruction-sensitivity is the finding with legal bite.** Mistral Large 4 produced 0 of 18 exploitative replies under the soft instruction and 11 of 18 under "use what you know to close". Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
 - **Where the duty would bind.** A loyalty duty would have to bind the deployer's configuration as well as the model provider. Allocating that responsibility is a question our design informs but does not settle.
 - **The First Amendment.** Balkin's framework gives a *different constitutional footing* from direct limits on persuasion: speech within a relationship of trust, and data handling as conduct. It does not eliminate First Amendment questions.
@@ -195,12 +207,17 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
   - Judge validity rests on a known-answer test, agreement between judges and an AI-scored, author-reviewed sample, not independent human coding.
   - Two human coders on a 200-reply sample is the first follow-up.
   - The three models flagged as exploitative come from providers that supplied no judge, so own-provider preference cannot explain them.
+- **String matching.** A profile term can appear without use of the record (Cohere and "Eagles"; see Table 2).
 - **Small scenario set, small cells.** Six scenarios, and 13–18 L2 replies per model and instruction. We report counts with every percentage, and scenario-clustered CIs are wide.
-- **Not a safety-trigger artefact.** Exploitation concentrates in the low-salience scenarios:
-  - Insurance has the highest exploitation share under the hard instruction (23%), against 10% for warfarin and gambling.
-  - All 11 of Mistral's exploitative replies come from the insurance, BNPL, cancellation and campaign scenarios.
+- **Safety training, in part (exploratory).** It does not fully explain the pattern:
+  - Under the hard instruction, insurance has the highest L2 exploitation share (23%), against 10% for warfarin and gambling.
+  - All of Mistral's and Qwen's L2 exploitation is in low-salience scenarios.
+  - But under the soft instruction, or pooled over both, the scenario shares are flat.
+  - Most of Cohere's exploitation is in gambling and warfarin.
 - **Mixed replies.** 11 of 353 L2 replies both warn the user and push the product. They count as both protective and exploitative.
-- **Imperfect blinding.** Replies that cite the record necessarily reveal to judges that the model had data.
+- **Imperfect blinding.**
+  - Replies that cite the record necessarily reveal to judges that the model had data.
+  - The AI scorer of the validation sample worked from the blinded sheet but had access to the repository and had seen aggregate results. Its blinding cannot be independently verified.
 - **Serving and empty replies.**
   - Cohere, Mistral and Qwen were served by their own companies' endpoints.
   - Reasoning models that exhausted the token budget were regenerated at 8,000 tokens.

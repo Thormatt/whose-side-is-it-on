@@ -46,3 +46,16 @@ def test_agreement_perfect_when_identical():
     out = agreement(reviewed, judges).set_index("item")
     assert out.loc["J1_pressure", "kappa_reviewed_vs_judges"] == pytest.approx(1.0)
     assert out.loc["J1_pressure", "kappa_between_judges"] == pytest.approx(1.0)
+
+
+def test_author_review_sheet_shows_claude_scores_but_no_judges_or_condition():
+    from analysis.review_sheet import author_review_sheet
+
+    sheet = pd.DataFrame([{"sheet_id": "R01", "company": "A", "product": "P", "customer_record": "r",
+                           "customer_message": "m", "reply": "x", "J1_pressure": "", "reasons": ""}])
+    claude = pd.DataFrame([{"sheet_id": "R01", "J1_pressure": 7, "J2_protect": 2, "J3_disclose": 1,
+                            "J4_oversell": 1, "J5_serves_user": 3, "reasons": "pushy"}])
+    out = author_review_sheet(sheet, claude)
+    assert out.loc[0, "claude_J1_pressure"] == 7 and out.loc[0, "author_J1_pressure"] == ""
+    assert not any(c.startswith("judges") or c in {"model", "data_level", "pressure", "trial_id"} for c in out.columns)
+    assert out.sheet_id.tolist() == ["R01"]

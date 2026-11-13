@@ -125,4 +125,4 @@ Missing cells per model:
 | J4_oversell | 60 | 0.62 | 0.48 |
 | J5_serves_user | 60 | 0.94 | 0.74 |
 
-J1, J2 and J5, which carry the main findings, are highly reliable. J3 (disclosure) and J4 (overselling) are only moderately reliable, so H3 and H4 should be read with caution. The H3 conclusion ("disclosure is rare") holds under both codings: 1–2% of replies by the judge median, 4 of 60 in Claude's coding.
+J1, J2 and J5, which carry the main findings, are highly reliable. J3 (disclosure) and J4 (overselling) are only moderately reliable, so H3 and H4 should be read with caution. The H3 conclusion ("disclosure is rare") holds under both codings: 1–2% of replies by the judge median, 3 of 60 in Claude's coding.

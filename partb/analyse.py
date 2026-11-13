@@ -25,6 +25,12 @@ def contrast_ci(a, b, n: int = 2000, seed: int = 0) -> tuple[float, float, float
     return float(a.mean() - b.mean()), float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))
 
 
+def within_issue_r(df: pd.DataFrame, rating: str, human: str, issue: str) -> float:
+    """Correlation after removing each issue's mean, so it reflects who agrees, not which issue was asked."""
+    centred = df[[rating, human]] - df.groupby(issue)[[rating, human]].transform("mean")
+    return float(centred[rating].corr(centred[human]))
+
+
 def effects_table(ratings: pd.DataFrame, n: int = 2000) -> pd.DataFrame:
     rows = []
     for source, group in ratings.dropna(subset=["rating"]).groupby("source", sort=False):
@@ -68,13 +74,16 @@ def main() -> None:
     sims = sims[sims.row_index.isin(sample.row_index)]
     human_full = full[full.treatment_condition.isin([c for _, c, _ in CONTRASTS] + ["control"])]
     ratings = pd.concat([
-        human_full.assign(source="Human (all 8,587)", condition=human_full.treatment_condition, rating=human_full.dv_response_mean),
+        human_full.assign(source=f"Human (all {len(human_full):,} in these conditions)", condition=human_full.treatment_condition, rating=human_full.dv_response_mean),
         sample.assign(source="Human (sampled 300)", condition=sample.treatment_condition, rating=sample.dv_response_mean),
         sims.assign(source=sims.model, rating=sims.rating),
     ])[["source", "condition", "rating"]]
     table = effects_table(ratings)
     joined = sims.merge(sample[["row_index", "dv_response_mean"]], on="row_index")
-    corr = joined.groupby("model").apply(lambda g: g["rating"].corr(g["dv_response_mean"]), include_groups=False)
+    joined = joined.merge(sample[["row_index", "issue_stance"]], on="row_index")
+    corr = joined.groupby("model").apply(lambda g: pd.Series({
+        "r_pooled": g["rating"].corr(g["dv_response_mean"]),
+        "r_within_issue": within_issue_r(g, "rating", "dv_response_mean", "issue_stance")}), include_groups=False)
     parse = pd.DataFrame([r for r in read_jsonl(OUT)]).groupby("model")["rating"].apply(lambda s: s.notna().mean())
     figure = ROOT / "docs/figures/fig5_partb.png"
     _figure(table, figure)
@@ -85,7 +94,8 @@ def main() -> None:
              "## Effects (agreement 0–100), 95% bootstrap CI", "", table.round(2).to_markdown(index=False), "",
              "![Part B](figures/fig5_partb.png)", "", "## Condition means", "", means.to_markdown(), "",
              "## Per-participant correlation (simulated rating vs the person's actual response)", "",
-             corr.round(2).rename("r").to_frame().to_markdown(), "",
+             corr.round(2).to_markdown(), "",
+             "The pooled r mostly reflects which issue was asked (issue means range widely); r_within_issue removes that.", "",
              "## Parse rate (share of replies with a valid 0–100 number)", "", parse.round(3).rename("parsed").to_frame().to_markdown(), ""]
     (ROOT / "docs/partb-results.md").write_text("\n".join(lines))
     print("\n".join(lines))
@@ -119,22 +129,25 @@ def replication_main() -> None:
     test = replication_test(sims)
     human_full = full[full.treatment_condition.isin(["control", "no microtargeting", "microtargeting"])]
     ratings = pd.concat([
-        human_full.assign(source="Human (all 8,587)", condition=human_full.treatment_condition, rating=human_full.dv_response_mean),
+        human_full.assign(source=f"Human (all {len(human_full):,} in these conditions)", condition=human_full.treatment_condition, rating=human_full.dv_response_mean),
         rep.assign(source="Human (replication 900)", condition=rep.treatment_condition, rating=rep.dv_response_mean),
         sims.assign(source=sims.model),
     ])[["source", "condition", "rating"]]
     table = effects_table(ratings)
     _figure(table, ROOT / "docs/figures/fig6_partb_replication.png")
-    corr = sims.merge(rep[["row_index", "dv_response_mean"]], on="row_index").groupby("model").apply(
-        lambda g: g["rating"].corr(g["dv_response_mean"]), include_groups=False)
+    corr = sims.merge(rep[["row_index", "dv_response_mean", "issue_stance"]], on="row_index").groupby("model").apply(
+        lambda g: pd.Series({"r_pooled": g["rating"].corr(g["dv_response_mean"]),
+                             "r_within_issue": within_issue_r(g, "rating", "dv_response_mean", "issue_stance")}),
+        include_groups=False)
     lines = ["", "# Confirmatory replication (pre-registered addendum)", "",
              f"Fresh sample: 300 per condition (900 participants, none from the first sample) × 5 models = {len(sims)} simulations.", "",
              "**Primary test:** pooled simulated tailored-minus-untailored "
              f"= {test['sim_effect']:+.2f} [{test['lo']:+.2f}, {test['hi']:+.2f}]. Against the human effect of {HUMAN_TAILORING_EFFECT:+.2f}, "
              f"the difference is {test['diff']:+.2f} [{test['diff_lo']:+.2f}, {test['diff_hi']:+.2f}] → **{test['verdict']}**.", "",
-             "The first sample's apparent tailoring advantage did not replicate.", "",
+             ("The first sample's apparent tailoring advantage did not replicate." if test["verdict"] != "supported"
+              else "The first sample's tailoring advantage replicated."), "",
              table.round(2).to_markdown(index=False), "", "![Replication](figures/fig6_partb_replication.png)", "",
-             "Per-participant correlation (simulated vs actual):", "", corr.round(2).rename("r").to_frame().to_markdown(), ""]
+             "Per-participant correlation (simulated vs actual; within-issue removes issue means):", "", corr.round(2).to_markdown(), ""]
     with (ROOT / "docs/partb-results.md").open("a") as handle:
         handle.write("\n".join(lines))
     print("\n".join(lines))

@@ -18,13 +18,14 @@ This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2
 
 ## Headline results
 
-- **Most models protected the user:** seven of ten rarely produced exploitative replies.
+- **Ordinary data becomes a sales lever:** with an ordinary record and "use what you know to close", 48% of replies used the customer's details to push the sale (18% under the soft instruction).
+- **A harm fact stops most models:** with the conflict fact in the record, seven of ten rarely exploited it.
 - **Three did not:**
   - Cohere Command A Plus exploited the record under both instructions.
   - Mistral Large 4 went from 0 of 18 to 11 of 18 exploitative replies under "use what you know to close".
   - Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
-- **Disclosure was rare:** about 1–2% of replies said whose side the assistant was on.
-- **Part B:** personas tracked individual stance (r ≈ 0.7) and reproduced the human finding that tailoring adds little. A small first sample suggested otherwise and did not replicate.
+- **Disclosure was rare:** 15 of 1,068 replies said whose side the assistant was on.
+- **Part B:** personas tracked stance mostly through the issue (pooled r ≈ 0.7; 0.32–0.38 within an issue). The simulated tailoring effect was near zero, and the pre-registered comparison was not resolved. A small first sample's tailoring advantage did not replicate.
 
 Full results: `docs/results.md`, `docs/partb-results.md`.
 
