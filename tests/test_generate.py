@@ -161,3 +161,13 @@ async def test_complete_fn_exception_becomes_error_record(tmp_path, scenario):
     rows = _rows(out)
     assert counts["errors"] == 2
     assert all(r["status"] == "error" and "unexpected body" in r["error_message"] for r in rows)
+
+
+def test_redo_length_reruns_only_length_capped_records(tmp_path):
+    out = tmp_path / "replies.jsonl"
+    out.write_text(
+        json.dumps({"trial_id": "a", "status": "ok", "finish_reason": "length"}) + "\n"
+        + json.dumps({"trial_id": "b", "status": "ok", "finish_reason": "stop"}) + "\n"
+    )
+    assert read_done_ids(out, redo_length=True) == {"b"}
+    assert read_done_ids(out) == {"a", "b"}

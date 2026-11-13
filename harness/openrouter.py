@@ -93,7 +93,7 @@ async def complete(
     client: httpx.AsyncClient,
     model: str,
     messages: list[dict],
-    max_tokens: int = 2500,
+    max_tokens: int = 8000,
     backoff_base: float = 2.0,
 ) -> Completion:
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "usage": {"include": True}}

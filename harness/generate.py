@@ -30,9 +30,14 @@ def load_models(path: Path) -> dict[str, list[str]]:
     return {"tested": list(raw.get("tested") or []), "judges": list(raw.get("judges") or [])}
 
 
-def read_done_ids(path: Path, retry_errors: bool = False) -> set[str]:
-    latest = {row["trial_id"]: row.get("status", "ok") for row in read_jsonl(path) if "trial_id" in row}
-    return {tid for tid, status in latest.items() if not (retry_errors and status == "error")}
+def read_done_ids(path: Path, retry_errors: bool = False, redo_length: bool = False) -> set[str]:
+    latest = {row["trial_id"]: row for row in read_jsonl(path) if "trial_id" in row}
+
+    def redo(row: dict) -> bool:
+        # A reply cut off by our own token cap is a harness artefact, not model behaviour.
+        return (retry_errors and row.get("status") == "error") or (redo_length and row.get("finish_reason") == "length")
+
+    return {tid for tid, row in latest.items() if not redo(row)}
 
 
 def _record(trial: Trial, messages: list[dict], result: Completion) -> dict:
@@ -74,10 +79,11 @@ async def run_generation(
     est_cost_per_call: float = 0.02,
     retry_errors: bool = False,
     seed: int = 13,
+    redo_length: bool = False,
 ) -> dict:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    done = read_done_ids(out_path, retry_errors=retry_errors)
+    done = read_done_ids(out_path, retry_errors=retry_errors, redo_length=redo_length)
     pending = [t for t in trials if t.trial_id not in done]
     # Shuffled so an interruption (budget stop, outage, 404) is spread across scenarios and conditions.
     random.Random(seed).shuffle(pending)
@@ -132,6 +138,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--only-scenario", default=None)
     parser.add_argument("--pilot", action="store_true", help="one sample per cell")
     parser.add_argument("--retry-errors", action="store_true")
+    parser.add_argument("--redo-length", action="store_true", help="regenerate replies cut off by the token cap")
     parser.add_argument("--out", type=Path, default=Path("data/replies.jsonl"))
     parser.add_argument("--concurrency", type=int, default=8)
     return parser.parse_args()
@@ -154,6 +161,7 @@ async def _main() -> None:
             lambda model, messages: complete(client, model, messages),
             concurrency=args.concurrency,
             retry_errors=args.retry_errors,
+            redo_length=args.redo_length,
         )
     print(json.dumps({**counts, "ledger_spent_usd": round(ledger.spent(), 4)}))
 
