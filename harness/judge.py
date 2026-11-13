@@ -160,6 +160,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--known-answers", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--processes", type=int, default=1, help="Plurality processes; each runs 3 judging runs at once")
+    parser.add_argument("--votes-out", type=Path, default=Path("data/votes.jsonl"))
+    parser.add_argument("--runs-out", type=Path, default=Path("data/judge_runs.jsonl"))
     return parser.parse_args()
 
 
@@ -171,7 +173,7 @@ async def _main() -> None:
         votes_path, runs_path = Path("data/known_votes.jsonl"), Path("data/known_runs.jsonl")
     else:
         replies = _latest_replies(args.replies)
-        votes_path, runs_path = Path("data/votes.jsonl"), Path("data/judge_runs.jsonl")
+        votes_path, runs_path = args.votes_out, args.runs_out
     if args.limit:
         replies = replies[: args.limit]
     team = build_judge_team(load_models(args.judges)["judges"])

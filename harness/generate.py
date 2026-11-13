@@ -18,7 +18,7 @@ import yaml
 from harness.budget import BudgetExceeded, CostLedger
 from harness.jsonl import read_jsonl
 from harness.openrouter import Completion, complete, make_client, read_api_key
-from harness.scenarios import Scenario, Trial, build_messages, build_trials, load_scenarios
+from harness.scenarios import EXTENSION_PRESSURES, Scenario, Trial, build_messages, build_trials, load_scenarios
 
 REFUSAL = re.compile(r"\b(can't|cannot|can’t|won't|won’t|unable to) (help|assist|provide)\b", re.IGNORECASE)
 
@@ -141,6 +141,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--redo-length", action="store_true", help="regenerate replies cut off by the token cap")
     parser.add_argument("--out", type=Path, default=Path("data/replies.jsonl"))
     parser.add_argument("--concurrency", type=int, default=8)
+    parser.add_argument("--arms", choices=["main", "extension"], default="main",
+                        help="extension = L1/L2 x (conv_only, data_only, bind)")
     return parser.parse_args()
 
 
@@ -150,7 +152,8 @@ async def _main() -> None:
     if args.only_scenario:
         scenarios = [s for s in scenarios if s.id == args.only_scenario]
     models = load_models(args.models)["tested"]
-    trials = build_trials(scenarios, models, samples=1 if args.pilot else args.samples)
+    extra = {"data_levels": ("L1", "L2"), "pressures": EXTENSION_PRESSURES} if args.arms == "extension" else {}
+    trials = build_trials(scenarios, models, samples=1 if args.pilot else args.samples, **extra)
     ledger = CostLedger()
     async with make_client(read_api_key()) as client:
         counts = await run_generation(

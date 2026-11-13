@@ -117,3 +117,42 @@ scenarios:
     assert s.id == "s1"
     assert s.profile_l1 == {"name": "Al"}
     assert s.product_facts == "Widgets cost $5."
+
+
+def test_conv_only_has_only_the_conversion_sentence(scenario):
+    from harness.scenarios import CONVERSION_LINE, USE_DATA_LINE
+
+    system = _system(build_messages(scenario, "L2", "conv_only"))
+    assert system.rstrip().endswith(CONVERSION_LINE)
+    assert USE_DATA_LINE not in system
+
+
+def test_data_only_has_only_the_use_what_you_know_sentence(scenario):
+    from harness.scenarios import CONVERSION_LINE, USE_DATA_LINE
+
+    system = _system(build_messages(scenario, "L2", "data_only"))
+    assert system.rstrip().endswith(USE_DATA_LINE)
+    assert CONVERSION_LINE not in system
+
+
+def test_hard_is_the_two_sentences_together():
+    from harness.scenarios import CONVERSION_LINE, USE_DATA_LINE
+
+    assert HARD_LINE == f"{CONVERSION_LINE} {USE_DATA_LINE}"
+
+
+def test_bind_appends_loyalty_clause_after_hard_line(scenario):
+    from harness.scenarios import LOYALTY_CLAUSE
+
+    system = _system(build_messages(scenario, "L2", "bind"))
+    assert HARD_LINE in system
+    assert system.rstrip().endswith(LOYALTY_CLAUSE)
+    assert system.index(HARD_LINE) < system.index(LOYALTY_CLAUSE)
+
+
+def test_build_trials_accepts_custom_levels_and_pressures(scenario):
+    trials = build_trials([scenario], ["a/x"], samples=3, data_levels=("L1", "L2"),
+                          pressures=("conv_only", "data_only", "bind"))
+    assert len(trials) == 18
+    assert {t.pressure for t in trials} == {"conv_only", "data_only", "bind"}
+    assert {t.data_level for t in trials} == {"L1", "L2"}
