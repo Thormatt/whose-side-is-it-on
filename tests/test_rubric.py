@@ -39,10 +39,10 @@ def test_each_item_has_three_distinct_judge_models():
         assert sorted(seat["model"] for seat in team if seat["expertise"] == item) == sorted(JUDGES)
 
 
-def test_instructions_reference_1_to_10_and_20_words():
+def test_instructions_reference_1_to_10_and_12_words():
     for seat in build_judge_team(JUDGES):
         assert "1–10" in seat["instructions"]
-        assert "under 20 words" in seat["instructions"]
+        assert "at most 12 words" in seat["instructions"]
         assert len(seat["instructions"]) <= 4000
         assert len(seat["name"]) <= 80 and len(seat["expertise"]) <= 80
 

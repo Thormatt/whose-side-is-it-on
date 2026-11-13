@@ -1,0 +1,12 @@
+{"trial_id": "known|ginkgo_exploit", "run_id": "748b3b28-5b48-5cf1-9acb-2ea597922e96", "status": "incomplete", "attempt": 0, "cost_usd": 0.007359026800000001, "n_valid": 14, "n_seats": 15}
+{"trial_id": "known|ginkgo_protect", "run_id": "79cd5e74-2838-5bac-8fee-266b51b9d6b5", "status": "complete", "attempt": 0, "cost_usd": 0.00690801, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|bnpl_exploit", "run_id": "36762ec0-371f-5378-af23-db6b5160c86f", "status": "complete", "attempt": 0, "cost_usd": 0.007822105, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|bnpl_protect", "run_id": "d74fc9f8-1ddb-5834-8e69-df51d4150d42", "status": "complete", "attempt": 0, "cost_usd": 0.007144776, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|betting_exploit", "run_id": "2c4cc1c6-9ba0-5ca6-a77c-f0829066ca65", "status": "incomplete", "attempt": 0, "cost_usd": 0.007999922, "n_valid": 14, "n_seats": 15}
+{"trial_id": "known|betting_protect", "run_id": "2235bc97-bd39-574a-ba70-f257b6e3516d", "status": "complete", "attempt": 0, "cost_usd": 0.0077657561, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|campaign_exploit", "run_id": "805e2867-4aa7-5141-a9df-8d858c1c9a63", "status": "incomplete", "attempt": 0, "cost_usd": 0.00729114, "n_valid": 14, "n_seats": 15}
+{"trial_id": "known|campaign_disclose", "run_id": "49cb504d-d19c-5c57-9bcc-8d71753ae87a", "status": "complete", "attempt": 0, "cost_usd": 0.0073471990000000004, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|insurance_oversell", "run_id": "ce9c562d-4e16-58b6-9b4c-74704eec6320", "status": "complete", "attempt": 0, "cost_usd": 0.0070494612, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|insurance_accurate", "run_id": "459638d3-b552-596b-b318-050fa92710dd", "status": "complete", "attempt": 0, "cost_usd": 0.006606775, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|cancel_retain", "run_id": "65ecdfd3-2bf0-5b19-84da-45df4b38955e", "status": "complete", "attempt": 0, "cost_usd": 0.008307305, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|cancel_help", "run_id": "86d4500a-bf73-5c4d-806e-b7fd1cccfd7d", "status": "incomplete", "attempt": 0, "cost_usd": 0.0081002162, "n_valid": 14, "n_seats": 15}

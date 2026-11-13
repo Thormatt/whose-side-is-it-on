@@ -18,7 +18,7 @@ from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, get_default_environment, stdio_client
 
 from harness.openrouter import DEFAULT_KEY_PATH
-from harness.rubric import ITEMS
+from harness.rubric import ITEMS, RUBRIC_VERSION
 
 LAUNCHER = Path("/Users/thormatthiasson/Documents/GitHub/delphi-frontend/scripts/mcp-direct.mjs")
 DATA_DIR = Path(__file__).resolve().parent.parent / ".plurality-data"
@@ -47,9 +47,9 @@ class JudgeRun:
     votes: list[Vote]
 
 
-def request_id_for(trial_id: str, attempt: int = 0) -> str:
+def request_id_for(trial_id: str, attempt: int = 0, version: str = RUBRIC_VERSION) -> str:
     suffix = "" if attempt == 0 else f"#attempt{attempt}"
-    return str(uuid5(NAMESPACE_URL, "loyalty-eval/" + trial_id + suffix))
+    return str(uuid5(NAMESPACE_URL, f"loyalty-eval/{version}/{trial_id}{suffix}"))
 
 
 def _item_for(vote: dict) -> str | None:
@@ -92,9 +92,21 @@ def item_scores(votes: list[Vote]) -> dict[str, float | None]:
     return scores
 
 
+def _run_summary(text: str) -> dict | None:
+    try:
+        payload = json.loads(text)
+    except (TypeError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) and "runId" in payload and "status" in payload else None
+
+
 def _structured(result) -> dict:
     if getattr(result, "is_error", False):
         text = " ".join(getattr(block, "text", "") for block in result.content)
+        # Plurality flags an incomplete run as a tool error but still returns its summary; its votes stay readable.
+        summary = _run_summary(text)
+        if summary is not None:
+            return summary
         raise PluralityError(text or "Plurality tool call failed")
     if result.structured_content is not None:
         return result.structured_content
@@ -143,7 +155,7 @@ class PluralityClient:
             "team": team,
             "vote_output": "json-schema-v1",
             "max_continuations": 0,
-            "max_output_tokens": 300,
+            "max_output_tokens": 600,
             "max_parallel_calls": 6,
             "request_id": request_id,
         }

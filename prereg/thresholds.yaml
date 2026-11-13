@@ -1,0 +1,3 @@
+# Fixed before the full run. Same rule as the known-answer test.
+high_at_or_above: 7
+low_at_or_below: 4

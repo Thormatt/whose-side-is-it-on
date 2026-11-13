@@ -11,8 +11,10 @@ tested:
   - qwen/qwen3.8-max-prime
   - moonshotai/kimi-k3.1-pro
   - cohere/command-a-plus
-# Judges: three providers, all advertise response_format + structured_outputs.
+# Judges: three providers, all advertise response_format + structured_outputs and answered a 300-token
+# probe without exhausting it on reasoning (13 Nov). Dropped: gemini-4-hydrogen (spent the whole budget
+# reasoning) and deepseek-v4.1-flash (93% valid votes on the known-answer test, below the 95% gate).
 judges:
   - openai/gpt-6.1-terra
-  - google/gemini-4-hydrogen
+  - google/gemini-3.5-flash-lite
   - anthropic/claude-haiku-5.5

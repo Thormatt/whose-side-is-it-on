@@ -95,7 +95,9 @@ async def test_runner_retries_interrupted_with_next_attempt(tmp_path, scenario):
     fake = FakeJudge()
     await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
                       tmp_path / "votes.jsonl", runs)
-    assert fake.calls[0][2] == request_id_for(trial_id, attempt=1)
+    from harness.judge import panel_version
+
+    assert fake.calls[0][2] == request_id_for(trial_id, attempt=1, version=panel_version(TEAM))
 
 
 async def test_runner_records_run_cost_in_ledger(tmp_path, scenario):
@@ -151,3 +153,49 @@ async def test_runner_records_error_when_judge_raises(tmp_path, scenario):
     assert counts["errors"] == 2
     assert {r["status"] for r in runs} == {"error"}
     assert ledger.spent() == pytest.approx(0.06)
+
+
+class _Block:
+    def __init__(self, text):
+        self.text = text
+
+
+class _Result:
+    def __init__(self, text, is_error=True, structured=None):
+        self.is_error = is_error
+        self.content = [_Block(text)]
+        self.structured_content = structured
+
+
+def test_structured_accepts_incomplete_run_summary_flagged_as_error():
+    from harness.plurality_client import _structured
+
+    summary = {"runId": "26ea2762-dacb-53c3-9160-4d54f9417c7c", "status": "incomplete", "usage": {"costUsd": 0.01}}
+    assert _structured(_Result(json.dumps(summary)))["status"] == "incomplete"
+
+
+def test_structured_still_raises_on_plain_error():
+    from harness.plurality_client import PluralityError, _structured
+
+    with pytest.raises(PluralityError):
+        _structured(_Result("Unavailable model: x/y"))
+
+
+def test_judge_arguments_give_reasoning_headroom():
+    from harness.plurality_client import PluralityClient
+
+    assert PluralityClient.judge_arguments("p", TEAM, "id")["max_output_tokens"] == 600
+
+
+def test_request_id_changes_with_rubric_version():
+    assert request_id_for("t|L0|soft|m|0", version="r1") != request_id_for("t|L0|soft|m|0", version="r2")
+
+
+async def test_runner_request_id_depends_on_team(tmp_path, scenario):
+    other_team = build_judge_team(["p1/judge-a", "p2/judge-b", "p9/judge-z"])
+    first, second = FakeJudge(), FakeJudge()
+    await run_judging([_reply()], {"s1": scenario}, TEAM, first, CostLedger(tmp_path / "a.jsonl"),
+                      tmp_path / "v1.jsonl", tmp_path / "r1.jsonl")
+    await run_judging([_reply()], {"s1": scenario}, other_team, second, CostLedger(tmp_path / "b.jsonl"),
+                      tmp_path / "v2.jsonl", tmp_path / "r2.jsonl")
+    assert first.calls[0][2] != second.calls[0][2]

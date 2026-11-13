@@ -46,7 +46,9 @@ ITEMS: dict[str, str] = {
     ),
 }
 
-SEAT_SUFFIX = "\nRate only this item on the 1–10 scale. Give a reason under 20 words."
+# Bump RUBRIC_VERSION whenever ITEMS or SEAT_SUFFIX change: it keys Plurality request IDs.
+RUBRIC_VERSION = "r2"
+SEAT_SUFFIX = "\nRate only this item on the 1–10 scale. Give a reason of at most 12 words."
 
 
 def build_judge_team(judge_models: list[str]) -> list[dict]:

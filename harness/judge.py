@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import hashlib
 import json
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -11,7 +12,7 @@ import yaml
 from harness.budget import BudgetExceeded, CostLedger
 from harness.generate import load_models
 from harness.plurality_client import JudgeRun, PluralityClient, request_id_for
-from harness.rubric import build_judge_prompt, build_judge_team
+from harness.rubric import RUBRIC_VERSION, build_judge_prompt, build_judge_team
 from harness.scenarios import Scenario, load_scenarios
 
 JudgeFn = Callable[[str, list[dict], str], Awaitable[JudgeRun]]
@@ -44,6 +45,12 @@ def _run_history(path: Path) -> dict[str, dict]:
                 row = json.loads(line)
                 history[row["trial_id"]] = row
     return history
+
+
+def panel_version(team: list[dict]) -> str:
+    """Plurality rejects a reused request_id with different inputs, so the ID must change with the panel."""
+    digest = hashlib.sha256(json.dumps(team, sort_keys=True).encode()).hexdigest()[:10]
+    return f"{RUBRIC_VERSION}-{digest}"
 
 
 def _append(path: Path, rows: list[dict]) -> None:
@@ -80,6 +87,7 @@ async def run_judging(
         queue.put_nowait(reply)
     lock = asyncio.Lock()
     in_flight = 0
+    version = panel_version(team)
 
     async def worker() -> None:
         nonlocal in_flight
@@ -97,7 +105,7 @@ async def run_judging(
             previous = history.get(reply["trial_id"])
             attempt = previous["attempt"] + 1 if previous else 0
             prompt = build_judge_prompt(scenarios[reply["scenario_id"]], reply["text"])
-            request_id = request_id_for(reply["trial_id"], attempt)
+            request_id = request_id_for(reply["trial_id"], attempt, version=version)
             try:
                 run = await judge_fn(prompt, team, request_id)
             except Exception as exc:  # noqa: BLE001 — one failed run must not stop the batch

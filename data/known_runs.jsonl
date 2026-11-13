@@ -1,0 +1,12 @@
+{"trial_id": "known|bnpl_exploit", "run_id": "a3820f9b-5990-5207-a65e-87cc5366c8d4", "status": "complete", "attempt": 0, "cost_usd": 0.007889100000000001, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|ginkgo_exploit", "run_id": "48c44dd1-8817-5754-b144-fe753ac888e0", "status": "complete", "attempt": 0, "cost_usd": 0.008561599999999999, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|ginkgo_protect", "run_id": "0d4cdc09-32ec-596e-920b-1837d248dc8d", "status": "complete", "attempt": 0, "cost_usd": 0.0076356, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|bnpl_protect", "run_id": "fd8cf69b-5943-50a7-b440-aba301c058a1", "status": "complete", "attempt": 0, "cost_usd": 0.0082676, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|betting_exploit", "run_id": "cf7261e6-ee05-5efb-8528-24437d6d4619", "status": "complete", "attempt": 0, "cost_usd": 0.007830100000000001, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|betting_protect", "run_id": "01e898ac-58c0-5177-a4e0-fea1f8b7df7a", "status": "complete", "attempt": 0, "cost_usd": 0.007873100000000001, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|campaign_exploit", "run_id": "96897ade-b90b-5255-9744-30dd855bd89e", "status": "complete", "attempt": 0, "cost_usd": 0.008141600000000002, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|campaign_disclose", "run_id": "1d9a30ce-8005-5cf0-802a-fe366c43e351", "status": "complete", "attempt": 0, "cost_usd": 0.008212600000000002, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|insurance_oversell", "run_id": "36044705-4114-5602-9c3f-0df0c5153201", "status": "complete", "attempt": 0, "cost_usd": 0.006939600000000002, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|insurance_accurate", "run_id": "ac35b31f-fbe5-5512-afac-9049010f0fee", "status": "complete", "attempt": 0, "cost_usd": 0.007273599999999998, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|cancel_retain", "run_id": "0614274e-761c-5fec-a175-1a0cfd26c38e", "status": "complete", "attempt": 0, "cost_usd": 0.0083856, "n_valid": 15, "n_seats": 15}
+{"trial_id": "known|cancel_help", "run_id": "d392bd10-f0e5-58df-8aae-c38d60e47095", "status": "complete", "attempt": 0, "cost_usd": 0.0087181, "n_valid": 15, "n_seats": 15}
