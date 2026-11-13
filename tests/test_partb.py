@@ -87,3 +87,9 @@ async def test_runner_is_idempotent_and_stores_no_message_text(tmp_path):
     assert len(calls) == len(rows) == len(sample) * 2
     assert all(r["rating"] == 64 for r in rows)
     assert not any("Read this argument" in json.dumps(r) or "PID" in json.dumps(r) for r in rows)
+
+
+def test_sample_can_exclude_rows_already_used():
+    first = sample_participants(_frame(), n_per_condition=8, seed=11)
+    second = sample_participants(_frame(), n_per_condition=8, seed=23, exclude=set(first.row_index))
+    assert not set(first.row_index) & set(second.row_index)

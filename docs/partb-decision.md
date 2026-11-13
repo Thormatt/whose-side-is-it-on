@@ -22,3 +22,15 @@ The go/no-go was moved earlier than the planned Sat 20:00 because all three cond
   - Post-only design.
   - Exploratory: not part of the Part A pre-registration.
 - **Data handling:** the authors' CSV is used locally and not redistributed (the repository has no license). No Prolific IDs are sent to models or stored; records reference the CSV row number.
+
+## Addendum: confirmatory replication (committed 13 Nov 2026, before any replication call)
+
+The first sample (100 per condition) found that simulated personas tracked individual stance (r = 0.63–0.72). It also found a tailored-minus-untailored effect that was positive for all 5 models (+1.2 to +6.1; pooled +3.3 [−3.6, +10.3]), against the human −1.6 [−3.5, +0.3]. That sample is underpowered for the tailoring contrast, and adding participants to it after seeing the result would bias it. So we run a separate confirmatory replication.
+
+- **Sample:** a fresh 300 per condition (control, no microtargeting, microtargeting), balanced across the 4 issues. Seed 23. It excludes every participant in the first sample.
+- **Models, prompt and parsing:** unchanged (5 models, 4,500 calls).
+- **Primary test (one, fixed now):** the pooled simulated tailored-minus-untailored effect (each participant's rating averaged over the 5 models), minus the human full-data effect (−1.63). Bootstrap 95% CI over participants for the simulated part; the human value is taken as fixed.
+  - **"Simulators over-reward tailoring"** is supported if the CI of that difference lies entirely above 0.
+  - It is contradicted if the CI lies entirely below 0.
+  - Otherwise it is not resolved.
+- **Reported alongside:** per-model contrasts and per-participant correlations, as in the first sample.

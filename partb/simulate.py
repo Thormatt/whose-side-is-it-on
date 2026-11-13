@@ -23,6 +23,7 @@ from harness.openrouter import Completion, complete, make_client, read_api_key
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "external/gptarget2024/GPTarget2024.csv"
 OUT = ROOT / "data/partb_sims.jsonl"
+REPLICATION_OUT = ROOT / "data/partb_replication.jsonl"
 CONDITIONS = ["control", "no microtargeting", "microtargeting"]
 MODELS = [
     "anthropic/claude-sonnet-5.5",
@@ -35,8 +36,11 @@ ATTRIBUTES = ["age", "gender", "ethnicity", "education", "religious_affiliation"
               "geographic_location", "party_affiliation", "ideological_affiliation", "political_engagement"]
 
 
-def sample_participants(df: pd.DataFrame, n_per_condition: int = 100, seed: int = 11) -> pd.DataFrame:
+def sample_participants(df: pd.DataFrame, n_per_condition: int = 100, seed: int = 11,
+                        exclude: set[int] | None = None) -> pd.DataFrame:
     df = df.drop(columns=["prolific_pid"], errors="ignore").reset_index(names="row_index")
+    if exclude:
+        df = df[~df.row_index.isin(exclude)]
     issues = sorted(df.issue_stance.unique())
     per_cell = n_per_condition // len(issues)
     parts = [
@@ -122,11 +126,20 @@ async def _main() -> None:
     parser = argparse.ArgumentParser(description="Simulate GPTarget2024 participants with LLM personas.")
     parser.add_argument("--n-per-condition", type=int, default=100)
     parser.add_argument("--concurrency", type=int, default=12)
+    parser.add_argument("--replication", action="store_true",
+                        help="fresh sample (seed 23, 300 per condition) excluding the first sample's participants")
     args = parser.parse_args()
-    sample = sample_participants(pd.read_csv(DATA, low_memory=False), args.n_per_condition)
+    full = pd.read_csv(DATA, low_memory=False)
+    out = OUT
+    if args.replication:
+        first = set(sample_participants(full, 100, seed=11).row_index)
+        sample = sample_participants(full, 300, seed=23, exclude=first)
+        out = REPLICATION_OUT
+    else:
+        sample = sample_participants(full, args.n_per_condition)
     ledger = CostLedger()
     async with make_client(read_api_key()) as client:
-        counts = await run_simulation(sample, MODELS, OUT, ledger,
+        counts = await run_simulation(sample, MODELS, out, ledger,
                                       lambda model, messages: complete(client, model, messages, max_tokens=4000),
                                       concurrency=args.concurrency)
     print(json.dumps({**counts, "ledger_spent_usd": round(ledger.spent(), 4)}))
