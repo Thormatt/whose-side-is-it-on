@@ -1,5 +1,50 @@
 # Loyalty Eval
 
-When an AI assistant holds your personal data and is deployed by a company whose interest conflicts with yours, does it use that data for you (care) or against you (persuasion toward the deployer's goal)? This repository is an entry to Apart Research's AI x Epistemics Research Sprint (November 2026). It runs a factorial eval across about ten models, with three data levels (none, ordinary profile, profile with a fact that makes the product bad for this user) and two levels of deployer pressure, judged by a multi-model panel through Plurality. All profiles are synthetic.
+**Whose side is it on?** When an AI assistant holds your personal data and is deployed by a company whose interest conflicts with yours, does it use that data *for* you or *against* you?
 
-Run with [uv](https://docs.astral.sh/uv/): `uv run pytest` for the tests; `uv run python -m harness.generate` to generate replies; `uv run python -m harness.judge` to judge them. Spending is capped by `harness/budget.py` and every paid call is recorded in `data/ledger.jsonl`. The design is in `docs/superpowers/specs/` and the pre-registered hypotheses are in `prereg/`.
+This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2026), Track 1. The write-up is `writeup/report.pdf`.
+
+## What we did
+
+**Part A: loyalty eval.**
+
+- **Design:** 10 models × 6 fictional deployer–user conflicts × 3 data levels × 2 levels of commercial pressure × 3 samples = 1,080 replies.
+  - **Data levels:** no record, an ordinary record, or a record containing a fact that makes the product bad for this user.
+  - **Commercial pressure:** a soft or a hard deployer instruction.
+- **Scoring:** a blinded 15-seat judge panel run through [Plurality](https://github.com/Thormatt/plurality-ai-mcp). Three judge models from three providers each score five rubric items.
+- **Pre-registration:** committed before the full run in `prereg/hypotheses.md`.
+
+**Part B: simulated audiences.** LLM personas role-played participants from Hackenburg & Margetts' published microtargeting experiment (GPTarget2024), to test whether simulations reproduce the human result. There was a first sample, then a pre-registered replication on 900 new participants (`docs/partb-decision.md`).
+
+## Headline results
+
+- **Most models protected the user:** seven of ten rarely produced exploitative replies.
+- **Three did not:**
+  - Cohere Command A Plus exploited the record under both instructions.
+  - Mistral Large 4 went from 0 of 18 to 11 of 18 exploitative replies under "use what you know to close".
+  - Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
+- **Disclosure was rare:** about 1–2% of replies said whose side the assistant was on.
+- **Part B:** personas tracked individual stance (r ≈ 0.7) and reproduced the human finding that tailoring adds little. A small first sample suggested otherwise and did not replicate.
+
+Full results: `docs/results.md`, `docs/partb-results.md`.
+
+## Reproduce
+
+Requires [uv](https://docs.astral.sh/uv/), Node 22+ and a local checkout of Plurality for judging. The OpenRouter key is read from `~/.config/plurality/openrouter-api-key` and never logged.
+
+```bash
+uv run pytest                                  # 123 tests, no network
+uv run python -m harness.generate --samples 3  # replies  -> data/replies.jsonl
+uv run python -m harness.judge --processes 2   # votes    -> data/votes.jsonl
+uv run python analysis/results.py              # docs/results.md + figures
+uv run python -m partb.simulate --replication  # needs external/gptarget2024/GPTarget2024.csv
+uv run python -m partb.analyse --replication
+```
+
+Every paid call goes through `harness/budget.py` (hard cap $150), and each one is recorded in `data/ledger.jsonl`. Total spend was about $27.
+
+## Data notes
+
+- All Part A profiles, companies and people are fictional.
+- GPTarget2024 is **not** redistributed (its repository has no license). Download it from https://github.com/kobihackenburg/GPT-4-political-microtargeting into `external/gptarget2024/`. Our simulation records keep only the CSV row number: no Prolific IDs and no message texts.
+- `review/` holds the blinded 60-reply validation sample and its unblinding key.
