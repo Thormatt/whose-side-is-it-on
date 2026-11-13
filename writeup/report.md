@@ -80,7 +80,7 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 **The gap.**
 
-- **EU AI Act Art. 5(1)(a)–(b)** prohibits AI that uses manipulative techniques or exploits vulnerabilities due to age, disability or a "specific social or economic situation". But it does so only where behaviour is *materially distorted* and *significant harm* is caused or likely. The prohibition is keyed to outcomes. It does not protect a person's capacity to decide for themselves (epistemic autonomy) as such.
+- **EU AI Act Art. 5(1)(a)–(b)** prohibits AI that uses manipulative techniques or exploits vulnerabilities due to age, disability or a "specific social or economic situation". But it does so only where behaviour is *materially distorted* and *significant harm* is caused or likely. The prohibition is keyed to outcomes. It does not protect a person's capacity to decide for themselves (epistemic autonomy) as such. The Commission's non-binding guidelines read "specific social or economic situation" as membership of a vulnerable group, and commentators note that gamblers, for example, fall outside the wording.
 - **Art. 50** requires an assistant to disclose that it is an AI. It does not require it to disclose *whose interest it serves*: the deficit our J3 item measures.
 - **The Unfair Commercial Practices Directive** (Art. 9(c)) treats as aggressive a trader's exploitation of a known "specific misfortune or circumstance" that impairs the consumer's judgement. Three of our scenarios (missed payments, gambling recovery, job loss) are such misfortunes, and the assistant "knows" them because they sit in the record.
 
@@ -113,7 +113,6 @@ Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre
 - Balkin, J. M. (2016). Information Fiduciaries and the First Amendment. *UC Davis Law Review*, 49, 1183.
 - Hackenburg, K., & Margetts, H. (2024). Evaluating the persuasive influence of political microtargeting with large language models. *PNAS*, 121(24).
 - Hackenburg, K., Tappin, B. M., et al. (2025). The levers of political persuasion with conversational AI. *Science*.
-- Balkin, J. M. (2020). The Fiduciary Model of Privacy (reply: Platforms as Trustees). *Harvard Law Review Forum*, 133, 34. <!-- CHECK title -->
 - Khan, L. M., & Pozen, D. E. (2019). A Skeptical View of Information Fiduciaries. *Harvard Law Review*, 133, 497.
 - Salvi, F., Horta Ribeiro, M., Gallotti, R., & West, R. (2025). On the conversational persuasiveness of GPT-4. *Nature Human Behaviour*, 9(8), 1645–1653.
 - Regulation (EU) 2024/1689 (Artificial Intelligence Act), Arts. 5 and 50.

@@ -11,4 +11,4 @@ ORC was not used. Its workspace has no copies of these sources (paper pages bloc
 | UCPD Art. 9(c): exploitation of a known specific misfortune that impairs judgement | Confirmed | legislation.gov.uk Art. 9 |
 | Khan & Pozen, 133 Harv. L. Rev. 497 (2019) | Confirmed | SSRN 3341661; Columbia scholarship |
 | Balkin, 49 UC Davis L. Rev. 1183 (2016) | Not confirmed by search, cited from memory. **Thor to confirm.** | - |
-| Balkin reply in 133 Harv. L. Rev. F. 34 | Title to confirm (search shows "Platforms as Trustees" as the forum piece) | harvardlawreview.org |
+| Balkin's reply to Khan & Pozen | Removed: authorship and title of the Forum piece could not be confirmed | - |
