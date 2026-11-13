@@ -10,5 +10,5 @@ ORC was not used. Its workspace has no copies of these sources (paper pages bloc
 | AI Act Art. 5(1)(b): age, disability, specific social or economic situation; material distortion + significant harm | Confirmed via secondary sources and the Commission Guidelines summaries; verbatim EUR-Lex text not fetched | Covington; DAC Beachcroft; OUP blog |
 | UCPD Art. 9(c): exploitation of a known specific misfortune that impairs judgement | Confirmed | legislation.gov.uk Art. 9 |
 | Khan & Pozen, 133 Harv. L. Rev. 497 (2019) | Confirmed | SSRN 3341661; Columbia scholarship |
-| Balkin, 49 UC Davis L. Rev. 1183 (2016) | Not confirmed by search, cited from memory. **Thor to confirm.** | - |
+| Balkin, 49 UC Davis L. Rev. 1183 (2016) | Confirmed (vol. 49, issue 4, April 2016, p. 1183) | lawreview.law.ucdavis.edu archive |
 | Balkin's reply to Khan & Pozen | Removed: authorship and title of the Forum piece could not be confirmed | - |
