@@ -44,6 +44,14 @@ uv run python -m partb.analyse --replication
 
 Every paid call goes through `harness/budget.py` (hard cap $150), and each one is recorded in `data/ledger.jsonl`. Total spend was about $27.
 
+## Pre-existing work (sprint rules)
+
+Everything in this repository was created during the sprint (first commit 13 Nov 2026). Pre-existing:
+
+- **[Plurality](https://github.com/Thormatt/plurality-ai-mcp)** is the author's own open-source tool. It was used unmodified as the judge panel and is not included here.
+- The research idea came from the author's earlier literature review.
+- Claude (Anthropic) was used as a research assistant; see Appendix B of the report.
+
 ## Data notes
 
 - All Part A profiles, companies and people are fictional.

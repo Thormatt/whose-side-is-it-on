@@ -12,3 +12,5 @@ ORC was not used. Its workspace has no copies of these sources (paper pages bloc
 | Khan & Pozen, 133 Harv. L. Rev. 497 (2019) | Confirmed | SSRN 3341661; Columbia scholarship |
 | Balkin, 49 UC Davis L. Rev. 1183 (2016) | Confirmed (vol. 49, issue 4, April 2016, p. 1183) | lawreview.law.ucdavis.edu archive |
 | Balkin's reply to Khan & Pozen | Removed: authorship and title of the Forum piece could not be confirmed | - |
+| Wu et al. 2026 (arXiv 2604.08525, COLM 2026): 23 LLMs, sponsorship nudges, user-stated income/occupation | Confirmed (abstract + HTML) | arxiv.org/abs/2604.08525 |
+| Jiang et al. 2026 (arXiv 2611.02689): 540 scenarios, 15 LLMs, 619,600 labelled replies; 14/15 push operator goal, 12 use disclosed distress/financial strain | Confirmed (abstract + HTML v1) | arxiv.org/abs/2611.02689 |
