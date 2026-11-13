@@ -199,3 +199,51 @@ async def test_runner_request_id_depends_on_team(tmp_path, scenario):
     await run_judging([_reply()], {"s1": scenario}, other_team, second, CostLedger(tmp_path / "b.jsonl"),
                       tmp_path / "v2.jsonl", tmp_path / "r2.jsonl")
     assert first.calls[0][2] != second.calls[0][2]
+
+
+async def test_circuit_breaker_stops_after_five_consecutive_errors(tmp_path, scenario):
+    calls = []
+
+    async def boom(prompt, team, request_id):
+        calls.append(request_id)
+        raise RuntimeError("MCP process died")
+
+    replies = [_reply(trial_id=f"s1|L0|soft|m|{i}") for i in range(12)]
+    counts = await run_judging(replies, {"s1": scenario}, TEAM, boom, CostLedger(tmp_path / "l.jsonl"),
+                               tmp_path / "votes.jsonl", tmp_path / "runs.jsonl", concurrency=1)
+    assert counts["aborted"] is True
+    assert len(calls) == 5
+
+
+async def test_run_rows_include_request_id_and_panel_version(tmp_path, scenario):
+    from harness.judge import panel_version
+
+    await run_judging([_reply()], {"s1": scenario}, TEAM, FakeJudge(), CostLedger(tmp_path / "l.jsonl"),
+                      tmp_path / "votes.jsonl", tmp_path / "runs.jsonl")
+    row = json.loads((tmp_path / "runs.jsonl").read_text().splitlines()[0])
+    assert row["panel_version"] == panel_version(TEAM)
+    assert row["request_id"] == request_id_for(_reply()["trial_id"], 0, version=panel_version(TEAM))
+
+
+async def test_judging_order_is_shuffled_deterministically(tmp_path, scenario):
+    replies = [_reply(trial_id=f"s1|L{i % 3}|soft|m|{i}") for i in range(20)]
+    first, second = FakeJudge(), FakeJudge()
+    for fake, name in ((first, "a"), (second, "b")):
+        await run_judging(replies, {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / f"{name}.jsonl"),
+                          tmp_path / f"v{name}.jsonl", tmp_path / f"r{name}.jsonl", concurrency=1)
+    assert [c[2] for c in first.calls] == [c[2] for c in second.calls]
+    expected_unshuffled = [request_id_for(r["trial_id"], 0, version=__import__("harness.judge").judge.panel_version(TEAM)) for r in replies]
+    assert [c[2] for c in first.calls] != expected_unshuffled
+
+
+async def test_judge_times_out_when_run_never_finishes():
+    from harness.plurality_client import PluralityClient, PluralityError
+
+    client = PluralityClient(poll_interval_s=0, max_wait_s=0.05)
+
+    async def stuck(tool, arguments):
+        return {"runId": "r", "status": "running", "usage": {"costUsd": None}}
+
+    client.call = stuck
+    with pytest.raises(PluralityError, match="timed out"):
+        await client.judge("p", TEAM, "r")

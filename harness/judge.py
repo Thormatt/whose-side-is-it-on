@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import random
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import yaml
 
 from harness.budget import BudgetExceeded, CostLedger
 from harness.generate import load_models
+from harness.jsonl import read_jsonl
 from harness.plurality_client import JudgeRun, PluralityClient, request_id_for
 from harness.rubric import RUBRIC_VERSION, build_judge_prompt, build_judge_team
 from harness.scenarios import Scenario, load_scenarios
@@ -28,23 +30,15 @@ def load_known_answers(path: Path) -> list[dict]:
     ]
 
 
+MAX_CONSECUTIVE_ERRORS = 5
+
+
 def _latest_replies(path: Path) -> list[dict]:
-    latest: dict[str, dict] = {}
-    for line in Path(path).read_text().splitlines():
-        if line.strip():
-            row = json.loads(line)
-            latest[row["trial_id"]] = row
-    return list(latest.values())
+    return list({row["trial_id"]: row for row in read_jsonl(path)}.values())
 
 
 def _run_history(path: Path) -> dict[str, dict]:
-    history: dict[str, dict] = {}
-    if path.exists():
-        for line in path.read_text().splitlines():
-            if line.strip():
-                row = json.loads(line)
-                history[row["trial_id"]] = row
-    return history
+    return {row["trial_id"]: row for row in read_jsonl(path)}
 
 
 def panel_version(team: list[dict]) -> str:
@@ -69,11 +63,13 @@ async def run_judging(
     runs_path: Path,
     concurrency: int = 3,
     est_cost_per_run: float = 0.03,
+    seed: int = 13,
 ) -> dict:
     votes_path, runs_path = Path(votes_path), Path(runs_path)
     votes_path.parent.mkdir(parents=True, exist_ok=True)
     history = _run_history(runs_path)
-    counts = {"judged": 0, "skipped_existing": 0, "skipped_error": 0, "errors": 0, "budget_stopped": False}
+    counts = {"judged": 0, "skipped_existing": 0, "skipped_error": 0, "errors": 0,
+              "budget_stopped": False, "aborted": False}
     todo = []
     for reply in replies:
         if reply.get("status") != "ok":
@@ -82,18 +78,21 @@ async def run_judging(
             counts["skipped_existing"] += 1
         else:
             todo.append(reply)
+    # Shuffled so an interruption or judge outage is spread across scenarios and conditions.
+    random.Random(seed).shuffle(todo)
     queue: asyncio.Queue[dict] = asyncio.Queue()
     for reply in todo:
         queue.put_nowait(reply)
     lock = asyncio.Lock()
     in_flight = 0
+    consecutive_errors = 0
     version = panel_version(team)
 
     async def worker() -> None:
-        nonlocal in_flight
+        nonlocal in_flight, consecutive_errors
         while not counts["budget_stopped"]:
             async with lock:
-                if queue.empty():
+                if queue.empty() or counts["aborted"]:
                     return
                 try:
                     ledger.check(est_cost_per_run * (in_flight + 1))
@@ -117,6 +116,12 @@ async def run_judging(
             async with lock:
                 if run.status == "error":
                     counts["errors"] += 1
+                    consecutive_errors += 1
+                    # A dead Plurality process fails every remaining run instantly; stop instead of burning the queue.
+                    if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
+                        counts["aborted"] = True
+                else:
+                    consecutive_errors = 0
                 ledger.record("judge", reply["trial_id"], run.cost_usd, estimate_usd=est_cost_per_run)
                 _append(votes_path, [
                     {"trial_id": reply["trial_id"], "run_id": run.run_id, "item": v.item,
@@ -125,7 +130,7 @@ async def run_judging(
                 ])
                 _append(runs_path, [{
                     "trial_id": reply["trial_id"], "run_id": run.run_id, "status": run.status,
-                    "attempt": attempt, "cost_usd": run.cost_usd,
+                    "attempt": attempt, "request_id": request_id, "panel_version": version, "cost_usd": run.cost_usd,
                     "n_valid": sum(v.valid for v in run.votes), "n_seats": len(team),
                 }])
                 if run.status != "error":

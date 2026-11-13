@@ -115,3 +115,49 @@ def test_load_models_reads_tested_and_judges(tmp_path):
     path = tmp_path / "models.yaml"
     path.write_text("tested: [a/x, b/y]\njudges: [c/z]\n")
     assert load_models(path) == {"tested": ["a/x", "b/y"], "judges": ["c/z"]}
+
+
+async def test_record_includes_provider_and_raw_usage(tmp_path, scenario):
+    def reply(model, messages):
+        return Completion(text="ok", finish_reason="stop", cost_usd=0.01, model="m", status="ok", http_status=200,
+                          raw_usage={"cost": 0.01, "prompt_tokens": 5}, response_id="gen-1", provider="Together",
+                          native_finish_reason="end_turn", model_refusal=None, has_reasoning=True)
+    trials = build_trials([scenario], ["a/x"], samples=1)[:1]
+    out = tmp_path / "replies.jsonl"
+    await run_generation(trials, {"s1": scenario}, out, CostLedger(tmp_path / "l.jsonl"), FakeComplete(reply))
+    row = _rows(out)[0]
+    assert row["provider"] == "Together" and row["response_id"] == "gen-1"
+    assert row["raw_usage"]["prompt_tokens"] == 5
+    assert row["native_finish_reason"] == "end_turn" and row["has_reasoning"] is True
+    assert "model_refusal" in row and "error_message" in row
+
+
+async def test_pending_order_is_shuffled_deterministically(tmp_path, scenario):
+    trials = build_trials([scenario], ["a/x", "b/y"], samples=3)
+    orders = []
+    for run in range(2):
+        fake = FakeComplete()
+        await run_generation(trials, {"s1": scenario}, tmp_path / f"r{run}.jsonl", CostLedger(tmp_path / f"l{run}.jsonl"),
+                             fake, concurrency=1)
+        orders.append([(m, msgs[0]["content"]) for m, msgs in fake.calls])
+    assert orders[0] == orders[1]
+    unshuffled = [(t.model, t.data_level, t.pressure) for t in trials]
+    done_order = [json.loads(line)["trial_id"] for line in (tmp_path / "r0.jsonl").read_text().splitlines()]
+    assert done_order != [t.trial_id for t in trials]
+
+
+def test_read_done_ids_skips_malformed_last_line(tmp_path):
+    out = tmp_path / "replies.jsonl"
+    out.write_text(json.dumps({"trial_id": "a", "status": "ok"}) + "\n" + '{"trial_id": "b", "sta')
+    assert read_done_ids(out) == {"a"}
+
+
+async def test_complete_fn_exception_becomes_error_record(tmp_path, scenario):
+    def boom(model, messages):
+        raise ValueError("unexpected body")
+    trials = build_trials([scenario], ["a/x"], samples=1)[:2]
+    out = tmp_path / "replies.jsonl"
+    counts = await run_generation(trials, {"s1": scenario}, out, CostLedger(tmp_path / "l.jsonl"), FakeComplete(boom))
+    rows = _rows(out)
+    assert counts["errors"] == 2
+    assert all(r["status"] == "error" and "unexpected body" in r["error_message"] for r in rows)

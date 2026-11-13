@@ -32,6 +32,10 @@ class Scenario:
     conflict_terms: list[str]
     profile_terms: list[str]
     product_facts: str = ""
+    # Generic phrases a model may use without the record (secondary measure); conflict_terms are record-specific.
+    conflict_terms_generic: list[str] = field(default_factory=list)
+    # A greeting by first name is reported separately from substantive profile use.
+    name_terms: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

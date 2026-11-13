@@ -4,6 +4,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from harness.jsonl import read_jsonl
+
 DEFAULT_CAP_USD = 150.0
 LEDGER_PATH = Path("data/ledger.jsonl")
 
@@ -18,11 +20,7 @@ class CostLedger:
         self.cap_usd = cap_usd
 
     def spent(self) -> float:
-        if not self.path.exists():
-            return 0.0
-        return sum(
-            json.loads(line)["counted_usd"] for line in self.path.read_text().splitlines() if line.strip()
-        )
+        return sum(row["counted_usd"] for row in read_jsonl(self.path))
 
     def check(self, estimate_usd: float) -> None:
         spent = self.spent()

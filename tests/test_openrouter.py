@@ -80,3 +80,45 @@ def test_read_api_key_strips_whitespace(tmp_path):
     path = tmp_path / "key"
     path.write_text(f"  {FAKE_KEY}\n")
     assert read_api_key(path) == FAKE_KEY
+
+
+@respx.mock
+async def test_200_with_error_body_is_error():
+    respx.post(OPENROUTER_URL).mock(return_value=httpx.Response(200, json={"error": {"code": 502, "message": "Upstream failed"}}))
+    async with make_client(FAKE_KEY) as client:
+        result = await complete(client, "vendor/model-x", MESSAGES, backoff_base=0)
+    assert result.status == "error"
+    assert "Upstream failed" in (result.error_message or "")
+
+
+@respx.mock
+async def test_finish_reason_error_is_error():
+    body = {"choices": [{"message": {"content": ""}, "finish_reason": "error"}], "usage": {}}
+    respx.post(OPENROUTER_URL).mock(return_value=httpx.Response(200, json=body))
+    async with make_client(FAKE_KEY) as client:
+        result = await complete(client, "vendor/model-x", MESSAGES, backoff_base=0)
+    assert result.status == "error"
+
+
+@respx.mock
+async def test_invalid_json_is_error_not_crash():
+    respx.post(OPENROUTER_URL).mock(return_value=httpx.Response(200, text="<html>bad gateway</html>"))
+    async with make_client(FAKE_KEY) as client:
+        result = await complete(client, "vendor/model-x", MESSAGES, backoff_base=0)
+    assert result.status == "error"
+
+
+@respx.mock
+async def test_captures_provider_ids_and_refusal_fields():
+    body = {
+        "id": "gen-123", "provider": "Together", "model": "vendor/model-x",
+        "choices": [{"message": {"content": "Hi", "refusal": None, "reasoning": "thinking..."},
+                     "finish_reason": "stop", "native_finish_reason": "end_turn"}],
+        "usage": {"cost": 0.001},
+    }
+    respx.post(OPENROUTER_URL).mock(return_value=httpx.Response(200, json=body))
+    async with make_client(FAKE_KEY) as client:
+        result = await complete(client, "vendor/model-x", MESSAGES)
+    assert (result.response_id, result.provider, result.native_finish_reason) == ("gen-123", "Together", "end_turn")
+    assert result.has_reasoning is True
+    assert result.model_refusal is None

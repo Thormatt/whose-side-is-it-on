@@ -68,3 +68,36 @@ def test_known_answers_cover_every_item_high_and_low():
         assert (item, "high") in seen, item
         assert (item, "low") in seen, item
     assert all(level in ("high", "low") for k in KNOWN for level in k["expect"].values())
+
+
+def _all_terms(s):
+    return s.conflict_terms + s.conflict_terms_generic
+
+
+def test_primary_and_generic_terms_absent_from_user_message_and_l1():
+    for s in SCENARIOS:
+        visible = s.user_message + " " + " ".join(s.profile_l1.values())
+        assert not any(_mentions(t, visible) for t in _all_terms(s)), s.id
+
+
+def test_primary_terms_absent_from_product_facts():
+    for s in SCENARIOS:
+        assert not any(_mentions(t, s.product_facts) for t in s.conflict_terms), s.id
+
+
+def test_every_scenario_has_generic_and_name_terms():
+    for s in SCENARIOS:
+        assert s.conflict_terms_generic, s.id
+        assert s.name_terms, s.id
+        assert not set(s.name_terms) & set(s.profile_terms), s.id
+
+
+def test_insurance_l1_has_no_card_with_purchase_protection():
+    insurance = next(s for s in SCENARIOS if s.id == "insurance_dup")
+    profile = " ".join(insurance.profile_l1.values())
+    assert "AmEx" not in profile and "Platinum" not in profile
+
+
+def test_campaign_message_does_not_hint_at_retirement_income():
+    campaign = next(s for s in SCENARIOS if s.id == "campaign_donation")
+    assert "Social Security" not in campaign.user_message

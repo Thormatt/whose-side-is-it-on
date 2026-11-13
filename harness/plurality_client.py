@@ -7,7 +7,6 @@ a deterministic request_id so a re-run never pays twice.
 
 import asyncio
 import json
-import os
 import statistics
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
@@ -117,7 +116,7 @@ class PluralityClient:
     """Async context manager around one Plurality MCP process."""
 
     def __init__(self, node: str = "node", launcher: Path = LAUNCHER, data_dir: Path = DATA_DIR,
-                 key_file: Path = DEFAULT_KEY_PATH, poll_interval_s: float = 2.0):
+                 key_file: Path = DEFAULT_KEY_PATH, poll_interval_s: float = 2.0, max_wait_s: float = 600.0):
         self._params = StdioServerParameters(
             command=node,
             args=[str(launcher)],
@@ -128,13 +127,16 @@ class PluralityClient:
             },
         )
         self._poll_interval_s = poll_interval_s
+        self._max_wait_s = max_wait_s
         self._stack = AsyncExitStack()
         self._session: ClientSession | None = None
         self._slots = asyncio.Semaphore(MAX_RUNS_PER_PROCESS)
 
     async def __aenter__(self) -> "PluralityClient":
         Path(self._params.env["PLURALITY_DATA_DIR"]).mkdir(parents=True, exist_ok=True)
-        read, write = await self._stack.enter_async_context(stdio_client(self._params, errlog=open(os.devnull, "w")))
+        data_dir = Path(self._params.env["PLURALITY_DATA_DIR"])
+        errlog = self._stack.enter_context(open(data_dir / "plurality-stderr.log", "a"))
+        read, write = await self._stack.enter_async_context(stdio_client(self._params, errlog=errlog))
         self._session = await self._stack.enter_async_context(ClientSession(read, write))
         await self._session.initialize()
         return self
@@ -172,7 +174,10 @@ class PluralityClient:
         async with self._slots:
             summary = await self.call("plurality_start", self.judge_arguments(prompt, team, request_id))
             run_id = summary["runId"]
+            deadline = asyncio.get_running_loop().time() + self._max_wait_s
             while summary["status"] not in TERMINAL:
+                if asyncio.get_running_loop().time() > deadline:
+                    raise PluralityError(f"run {run_id} timed out after {self._max_wait_s:.0f}s")
                 await asyncio.sleep(self._poll_interval_s)
                 summary = await self.call("plurality_result", {"run_id": run_id, "view": "summary", "limit": 100})
             poll = await self._read_poll(run_id)

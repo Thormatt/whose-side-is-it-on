@@ -7,6 +7,7 @@ Refusals and empty replies are kept and flagged, never retried away.
 import argparse
 import asyncio
 import json
+import random
 import re
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -15,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from harness.budget import BudgetExceeded, CostLedger
+from harness.jsonl import read_jsonl
 from harness.openrouter import Completion, complete, make_client, read_api_key
 from harness.scenarios import Scenario, Trial, build_messages, build_trials, load_scenarios
 
@@ -29,13 +31,7 @@ def load_models(path: Path) -> dict[str, list[str]]:
 
 
 def read_done_ids(path: Path, retry_errors: bool = False) -> set[str]:
-    if not path.exists():
-        return set()
-    latest: dict[str, str] = {}
-    for line in path.read_text().splitlines():
-        if line.strip():
-            row = json.loads(line)
-            latest[row["trial_id"]] = row.get("status", "ok")
+    latest = {row["trial_id"]: row.get("status", "ok") for row in read_jsonl(path) if "trial_id" in row}
     return {tid for tid, status in latest.items() if not (retry_errors and status == "error")}
 
 
@@ -58,6 +54,13 @@ def _record(trial: Trial, messages: list[dict], result: Completion) -> dict:
         "cost_usd": result.cost_usd,
         "created_at": datetime.now(UTC).isoformat(),
         "messages": messages,
+        "raw_usage": result.raw_usage,
+        "response_id": result.response_id,
+        "provider": result.provider,
+        "native_finish_reason": result.native_finish_reason,
+        "model_refusal": result.model_refusal,
+        "has_reasoning": result.has_reasoning,
+        "error_message": result.error_message,
     }
 
 
@@ -70,11 +73,14 @@ async def run_generation(
     concurrency: int = 8,
     est_cost_per_call: float = 0.02,
     retry_errors: bool = False,
+    seed: int = 13,
 ) -> dict:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = read_done_ids(out_path, retry_errors=retry_errors)
     pending = [t for t in trials if t.trial_id not in done]
+    # Shuffled so an interruption (budget stop, outage, 404) is spread across scenarios and conditions.
+    random.Random(seed).shuffle(pending)
     counts = {"done": 0, "skipped_existing": len(trials) - len(pending), "errors": 0, "budget_stopped": False}
     queue: asyncio.Queue[Trial] = asyncio.Queue()
     for trial in pending:
@@ -99,6 +105,9 @@ async def run_generation(
             messages = build_messages(scenarios[trial.scenario_id], trial.data_level, trial.pressure)
             try:
                 result = await complete_fn(trial.model, messages)
+            except Exception as exc:  # noqa: BLE001 — one bad call must not lose the replies in flight
+                result = Completion(text="", finish_reason=None, cost_usd=None, model=trial.model, status="error",
+                                    http_status=None, error_message=f"{type(exc).__name__}: {exc}")
             finally:
                 async with lock:
                     in_flight -= 1
