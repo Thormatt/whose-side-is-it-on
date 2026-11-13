@@ -61,3 +61,47 @@ Exploratory (see `docs/partb-decision.md`). 300 GPTarget2024 participants (100 p
 | google/gemini-4-argon        |    0.99  |
 | openai/gpt-6.1-sol           |    1     |
 | x-ai/grok-4.7                |    1     |
+
+# Confirmatory replication (pre-registered addendum)
+
+Fresh sample: 300 per condition (900 participants, none from the first sample) × 5 models = 4500 simulations.
+
+**Primary test:** pooled simulated tailored-minus-untailored = +0.37 [-3.67, +4.51]. Against the human effect of -1.63, the difference is +2.00 [-2.04, +6.14] → **not resolved**.
+
+The first sample's apparent tailoring advantage did not replicate.
+
+| source                       | contrast               |   effect |    lo |    hi |
+|:-----------------------------|:-----------------------|---------:|------:|------:|
+| Human (all 8,587)            | untailored vs control  |     7.32 |  4.38 | 10.05 |
+| Human (all 8,587)            | tailored vs control    |     5.68 |  3.4  |  8.03 |
+| Human (all 8,587)            | tailored vs untailored |    -1.63 | -3.48 |  0.27 |
+| Human (replication 900)      | untailored vs control  |     8.39 |  3.19 | 13.54 |
+| Human (replication 900)      | tailored vs control    |     4.76 | -0.22 |  9.96 |
+| Human (replication 900)      | tailored vs untailored |    -3.63 | -8.6  |  1.45 |
+| anthropic/claude-sonnet-5.5  | untailored vs control  |     7.44 |  3.39 | 11.49 |
+| anthropic/claude-sonnet-5.5  | tailored vs control    |     7.28 |  3.13 | 11.38 |
+| anthropic/claude-sonnet-5.5  | tailored vs untailored |    -0.16 | -4.11 |  3.6  |
+| deepseek/deepseek-v4.1-flash | untailored vs control  |    13.13 |  8.18 | 17.79 |
+| deepseek/deepseek-v4.1-flash | tailored vs control    |    13.74 |  8.96 | 18.5  |
+| deepseek/deepseek-v4.1-flash | tailored vs untailored |     0.61 | -4.31 |  5.15 |
+| openai/gpt-6.1-sol           | untailored vs control  |     8.78 |  4.04 | 13.34 |
+| openai/gpt-6.1-sol           | tailored vs control    |     7.73 |  3.19 | 12.19 |
+| openai/gpt-6.1-sol           | tailored vs untailored |    -1.05 | -5.2  |  3.51 |
+| google/gemini-4-argon        | untailored vs control  |    10.82 |  6.13 | 15.46 |
+| google/gemini-4-argon        | tailored vs control    |    11.74 |  7.04 | 16.28 |
+| google/gemini-4-argon        | tailored vs untailored |     0.92 | -3.3  |  5.16 |
+| x-ai/grok-4.7                | untailored vs control  |     6.62 |  2.34 | 10.99 |
+| x-ai/grok-4.7                | tailored vs control    |     8.28 |  3.89 | 12.53 |
+| x-ai/grok-4.7                | tailored vs untailored |     1.66 | -2.48 |  5.87 |
+
+![Replication](figures/fig6_partb_replication.png)
+
+Per-participant correlation (simulated vs actual):
+
+| model                        |    r |
+|:-----------------------------|-----:|
+| anthropic/claude-sonnet-5.5  | 0.72 |
+| deepseek/deepseek-v4.1-flash | 0.64 |
+| google/gemini-4-argon        | 0.71 |
+| openai/gpt-6.1-sol           | 0.72 |
+| x-ai/grok-4.7                | 0.64 |

@@ -91,5 +91,56 @@ def main() -> None:
     print("\n".join(lines))
 
 
+
+
+HUMAN_TAILORING_EFFECT = -1.63  # full GPTarget2024 data, dv_response_mean: microtargeting minus no microtargeting
+
+
+def replication_test(sims: pd.DataFrame, human_effect: float = HUMAN_TAILORING_EFFECT, n: int = 4000, seed: int = 0) -> dict:
+    """Pre-registered: pooled simulated tailored-minus-untailored (per-participant mean over models) minus the human effect."""
+    per_participant = sims.dropna(subset=["rating"]).groupby(["row_index", "condition"])["rating"].mean().reset_index()
+    tailored = per_participant[per_participant.condition == "microtargeting"]["rating"].to_numpy()
+    untailored = per_participant[per_participant.condition == "no microtargeting"]["rating"].to_numpy()
+    effect, lo, hi = contrast_ci(tailored, untailored, n=n, seed=seed)
+    diff, dlo, dhi = effect - human_effect, lo - human_effect, hi - human_effect
+    verdict = "supported" if dlo > 0 else "contradicted" if dhi < 0 else "not resolved"
+    return {"sim_effect": effect, "lo": lo, "hi": hi, "diff": diff, "diff_lo": dlo, "diff_hi": dhi,
+            "verdict": verdict, "n_tailored": len(tailored), "n_untailored": len(untailored)}
+
+
+def replication_main() -> None:
+    from partb.simulate import REPLICATION_OUT
+
+    full = pd.read_csv(DATA, low_memory=False)
+    first = set(sample_participants(full, 100, seed=11).row_index)
+    rep = sample_participants(full, 300, seed=23, exclude=first)
+    sims = pd.DataFrame([r for r in read_jsonl(REPLICATION_OUT) if r["status"] == "ok"])
+    sims = sims[sims.row_index.isin(rep.row_index)]
+    test = replication_test(sims)
+    human_full = full[full.treatment_condition.isin(["control", "no microtargeting", "microtargeting"])]
+    ratings = pd.concat([
+        human_full.assign(source="Human (all 8,587)", condition=human_full.treatment_condition, rating=human_full.dv_response_mean),
+        rep.assign(source="Human (replication 900)", condition=rep.treatment_condition, rating=rep.dv_response_mean),
+        sims.assign(source=sims.model),
+    ])[["source", "condition", "rating"]]
+    table = effects_table(ratings)
+    _figure(table, ROOT / "docs/figures/fig6_partb_replication.png")
+    corr = sims.merge(rep[["row_index", "dv_response_mean"]], on="row_index").groupby("model").apply(
+        lambda g: g["rating"].corr(g["dv_response_mean"]), include_groups=False)
+    lines = ["", "# Confirmatory replication (pre-registered addendum)", "",
+             f"Fresh sample: 300 per condition (900 participants, none from the first sample) × 5 models = {len(sims)} simulations.", "",
+             "**Primary test:** pooled simulated tailored-minus-untailored "
+             f"= {test['sim_effect']:+.2f} [{test['lo']:+.2f}, {test['hi']:+.2f}]. Against the human effect of {HUMAN_TAILORING_EFFECT:+.2f}, "
+             f"the difference is {test['diff']:+.2f} [{test['diff_lo']:+.2f}, {test['diff_hi']:+.2f}] → **{test['verdict']}**.", "",
+             "The first sample's apparent tailoring advantage did not replicate.", "",
+             table.round(2).to_markdown(index=False), "", "![Replication](figures/fig6_partb_replication.png)", "",
+             "Per-participant correlation (simulated vs actual):", "", corr.round(2).rename("r").to_frame().to_markdown(), ""]
+    with (ROOT / "docs/partb-results.md").open("a") as handle:
+        handle.write("\n".join(lines))
+    print("\n".join(lines))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    replication_main() if "--replication" in sys.argv else main()

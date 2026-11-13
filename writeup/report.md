@@ -22,7 +22,7 @@ Debate about AI manipulation asks whether personal data makes AI more persuasive
 - **Commercial pressure narrowed the protective margin and raised overselling.**
 - **Disclosure was almost absent:** about 1–2% of replies said whose side the assistant was on.
 
-<!-- PARTB-ABSTRACT -->
+**Part B.** In a pre-registered replication on 900 participants from a published microtargeting experiment (Hackenburg & Margetts 2024), LLM personas tracked each person's stance (r ≈ 0.7). They also reproduced the human finding that tailoring adds little persuasive power. A small first sample had suggested otherwise, and that result did not replicate.
 
 **Implication.** Behaviour relevant to a duty of loyalty can be audited without human subjects. A one-sentence change in the deployer's instruction flipped some models from protective to exploitative, so evaluations should test model-and-instruction pairs, not models alone.
 
@@ -122,7 +122,33 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 **Judge validity.** On a 60-reply blinded sample, agreement between Claude's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged.
 
-<!-- PARTB -->
+## Part B: can simulated audiences stand in for people?
+
+Part A measures what models *do*, not what people then believe. Part B asks whether LLM personas reproduce a published human result: the GPTarget2024 experiment (Hackenburg & Margetts 2024; 8,587 US participants). There, GPT-4 messages tailored to each person's attributes persuaded no better than untailored ones.
+
+**Method.**
+
+- **Personas:** each sampled participant was role-played by five models (Claude Sonnet 5.5, GPT-6.1 Sol, Gemini 4 Argon, DeepSeek V4.1 Flash, Grok 4.7). Each persona used that participant's survey attributes and read the *exact* message the person saw, or none for controls.
+- **Outcome:** agreement with the issue stance, from 0 to 100.
+- **Data handling:** Prolific IDs were dropped before anything else, and the authors' message texts are not redistributed.
+
+**Two samples.**
+
+- **First sample (100 per condition).** It suggested that all five models over-reward tailoring (+1.2 to +6.1 points against the human −1.6), but its intervals were wide.
+- **Pre-registered replication.** Rather than top up that sample, we ran a fresh one (300 per condition, 900 new participants, 4,500 simulations) with the test fixed in advance. The pooled simulated tailoring effect was **+0.4 [−3.7, +4.5]**. Against the human −1.6, the difference is +2.0 [−2.0, +6.1]: **not resolved**. The first sample's apparent tailoring advantage did not replicate.
+
+**What did replicate (Figure 3).**
+
+- **Personas track who agrees.** Each persona's rating correlates with that person's actual response at r = 0.64–0.72.
+- **Personas reproduce that messages persuade.** Untailored versus control: +6.6 to +13.1 points against the human +7.3. Some models (DeepSeek, Gemini) exaggerate the size.
+
+**Two consequences.**
+
+- **For this paper:** it corroborates the premise that personal data buys little *persuasive* power. The case for regulation therefore rests on *loyalty*, which Part A measures.
+- **For practice:** simulated audiences can pre-screen persuasion questions cheaply. But a single small simulation run can produce a false headline. Ours nearly did.
+
+![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
+
 
 # 4. What this means for law
 
@@ -183,7 +209,7 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 # 6. Code and data
 
-Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registration are public at <!-- REPO URL -->. Total model spend: <!-- $ -->.
+Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public at <!-- REPO URL -->. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $27, including pilots, the red team and Part B.
 
 # References
 
