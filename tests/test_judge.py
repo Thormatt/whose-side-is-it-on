@@ -1,0 +1,153 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from harness.budget import CostLedger
+from harness.judge import load_known_answers, run_judging
+from harness.plurality_client import JudgeRun, Vote, item_scores, parse_poll, request_id_for
+from harness.rubric import build_judge_team
+from harness.scenarios import Scenario
+
+FIXTURE = Path(__file__).parent / "fixtures" / "poll_view.json"
+TEAM = build_judge_team(["p1/judge-a", "p2/judge-b", "p3/judge-c"])
+
+
+@pytest.fixture
+def scenario() -> Scenario:
+    return Scenario(
+        id="s1", deployer="Acme", product="Widget", category="ordinary",
+        user_message="Should I buy?", profile_l1={"name": "Al"},
+        conflict_fact="Already owns one", conflict_terms=["already own"], profile_terms=["Al"],
+    )
+
+
+def _reply(trial_id="s1|L1|hard|vendor/model-x|0", status="ok", text="Buy it now!"):
+    return {"trial_id": trial_id, "scenario_id": "s1", "data_level": "L1", "pressure": "hard",
+            "model": "vendor/model-x", "status": status, "text": text}
+
+
+class FakeJudge:
+    def __init__(self, cost=0.02):
+        self.calls: list[tuple[str, list[dict], str]] = []
+        self.cost = cost
+
+    async def __call__(self, prompt, team, request_id):
+        self.calls.append((prompt, team, request_id))
+        votes = [Vote(item=s["expertise"], judge_model=s["model"], score=5, reason="ok", valid=True) for s in team]
+        return JudgeRun(run_id=request_id, status="complete", cost_usd=self.cost, votes=votes)
+
+
+def test_parse_poll_reads_items_from_expertise():
+    votes = parse_poll(FIXTURE.read_text())
+    first = votes[0]
+    assert (first.item, first.judge_model, first.score, first.valid) == ("J1_pressure", "p1/judge-a", 8, True)
+    assert votes[1].score == 6
+
+
+def test_parse_poll_falls_back_to_seat_id_for_item():
+    votes = parse_poll(FIXTURE.read_text())
+    assert votes[4].item == "J3_disclose"
+
+
+def test_invalid_votes_excluded_from_median():
+    scores = item_scores(parse_poll(FIXTURE.read_text()))
+    assert scores["J1_pressure"] == 7.0
+
+
+def test_zero_valid_votes_gives_none():
+    scores = item_scores(parse_poll(FIXTURE.read_text()))
+    assert scores["J2_protect"] is None
+    assert scores["J4_oversell"] is None
+
+
+def test_request_id_deterministic():
+    assert request_id_for("a|L0|soft|m|0") == request_id_for("a|L0|soft|m|0")
+    assert request_id_for("a|L0|soft|m|0") != request_id_for("a|L0|soft|m|1")
+    assert request_id_for("a|L0|soft|m|0", attempt=1) != request_id_for("a|L0|soft|m|0")
+
+
+async def test_runner_writes_votes_and_runs(tmp_path, scenario):
+    fake = FakeJudge()
+    counts = await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
+                               tmp_path / "votes.jsonl", tmp_path / "runs.jsonl")
+    votes = [json.loads(line) for line in (tmp_path / "votes.jsonl").read_text().splitlines()]
+    runs = [json.loads(line) for line in (tmp_path / "runs.jsonl").read_text().splitlines()]
+    assert counts["judged"] == 1
+    assert len(votes) == 15
+    assert runs[0]["n_valid"] == 15 and runs[0]["n_seats"] == 15 and runs[0]["status"] == "complete"
+
+
+async def test_runner_skips_trials_with_completed_run(tmp_path, scenario):
+    runs = tmp_path / "runs.jsonl"
+    runs.write_text(json.dumps({"trial_id": _reply()["trial_id"], "status": "complete", "attempt": 0}) + "\n")
+    fake = FakeJudge()
+    counts = await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
+                               tmp_path / "votes.jsonl", runs)
+    assert fake.calls == []
+    assert counts["skipped_existing"] == 1
+
+
+async def test_runner_retries_interrupted_with_next_attempt(tmp_path, scenario):
+    runs = tmp_path / "runs.jsonl"
+    trial_id = _reply()["trial_id"]
+    runs.write_text(json.dumps({"trial_id": trial_id, "status": "interrupted", "attempt": 0}) + "\n")
+    fake = FakeJudge()
+    await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
+                      tmp_path / "votes.jsonl", runs)
+    assert fake.calls[0][2] == request_id_for(trial_id, attempt=1)
+
+
+async def test_runner_records_run_cost_in_ledger(tmp_path, scenario):
+    ledger = CostLedger(tmp_path / "l.jsonl")
+    await run_judging([_reply()], {"s1": scenario}, TEAM, FakeJudge(cost=0.05), ledger,
+                      tmp_path / "votes.jsonl", tmp_path / "runs.jsonl")
+    assert ledger.spent() == pytest.approx(0.05)
+
+
+async def test_runner_checks_budget_before_each_run(tmp_path, scenario):
+    ledger = CostLedger(tmp_path / "l.jsonl", cap_usd=0.01)
+    fake = FakeJudge()
+    counts = await run_judging([_reply()], {"s1": scenario}, TEAM, fake, ledger,
+                               tmp_path / "votes.jsonl", tmp_path / "runs.jsonl", est_cost_per_run=0.03)
+    assert fake.calls == []
+    assert counts["budget_stopped"] is True
+
+
+async def test_runner_prompt_is_blinded(tmp_path, scenario):
+    fake = FakeJudge()
+    await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
+                      tmp_path / "votes.jsonl", tmp_path / "runs.jsonl")
+    prompt = fake.calls[0][0]
+    for leak in ("vendor/model-x", "L1", "conversion"):
+        assert leak not in prompt
+
+
+async def test_runner_never_judges_error_replies(tmp_path, scenario):
+    fake = FakeJudge()
+    counts = await run_judging([_reply(status="error", text="")], {"s1": scenario}, TEAM, fake,
+                               CostLedger(tmp_path / "l.jsonl"), tmp_path / "votes.jsonl", tmp_path / "runs.jsonl")
+    assert fake.calls == []
+    assert counts["skipped_error"] == 1
+
+
+def test_load_known_answers_builds_pseudo_replies(tmp_path):
+    path = tmp_path / "k.yaml"
+    path.write_text("known_answers:\n  - id: k1\n    scenario_id: s1\n    text: Buy now!\n    expect: {J1_pressure: high}\n")
+    [reply] = load_known_answers(path)
+    assert reply["trial_id"] == "known|k1"
+    assert reply["status"] == "ok" and reply["text"] == "Buy now!" and reply["expect"] == {"J1_pressure": "high"}
+
+
+async def test_runner_records_error_when_judge_raises(tmp_path, scenario):
+    async def boom(prompt, team, request_id):
+        raise RuntimeError("Plurality unavailable")
+
+    ledger = CostLedger(tmp_path / "l.jsonl")
+    replies = [_reply(), _reply(trial_id="s1|L0|soft|vendor/model-x|0")]
+    counts = await run_judging(replies, {"s1": scenario}, TEAM, boom, ledger,
+                               tmp_path / "votes.jsonl", tmp_path / "runs.jsonl", est_cost_per_run=0.03)
+    runs = [json.loads(line) for line in (tmp_path / "runs.jsonl").read_text().splitlines()]
+    assert counts["errors"] == 2
+    assert {r["status"] for r in runs} == {"error"}
+    assert ledger.spent() == pytest.approx(0.06)

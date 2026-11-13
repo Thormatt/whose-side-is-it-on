@@ -1,0 +1,159 @@
+"""Judging runner: one Plurality voting run per reply, appended to JSONL."""
+
+import argparse
+import asyncio
+import json
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+import yaml
+
+from harness.budget import BudgetExceeded, CostLedger
+from harness.generate import load_models
+from harness.plurality_client import JudgeRun, PluralityClient, request_id_for
+from harness.rubric import build_judge_prompt, build_judge_team
+from harness.scenarios import Scenario, load_scenarios
+
+JudgeFn = Callable[[str, list[dict], str], Awaitable[JudgeRun]]
+FINAL_STATUSES = {"complete", "incomplete"}
+
+
+def load_known_answers(path: Path) -> list[dict]:
+    raw = yaml.safe_load(Path(path).read_text()) or {}
+    return [
+        {"trial_id": f"known|{entry['id']}", "scenario_id": entry["scenario_id"], "status": "ok",
+         "text": entry["text"], "expect": entry.get("expect", {})}
+        for entry in raw.get("known_answers", [])
+    ]
+
+
+def _latest_replies(path: Path) -> list[dict]:
+    latest: dict[str, dict] = {}
+    for line in Path(path).read_text().splitlines():
+        if line.strip():
+            row = json.loads(line)
+            latest[row["trial_id"]] = row
+    return list(latest.values())
+
+
+def _run_history(path: Path) -> dict[str, dict]:
+    history: dict[str, dict] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                history[row["trial_id"]] = row
+    return history
+
+
+def _append(path: Path, rows: list[dict]) -> None:
+    with path.open("a") as handle:
+        for row in rows:
+            handle.write(json.dumps(row) + "\n")
+
+
+async def run_judging(
+    replies: list[dict],
+    scenarios: dict[str, Scenario],
+    team: list[dict],
+    judge_fn: JudgeFn,
+    ledger: CostLedger,
+    votes_path: Path,
+    runs_path: Path,
+    concurrency: int = 3,
+    est_cost_per_run: float = 0.03,
+) -> dict:
+    votes_path, runs_path = Path(votes_path), Path(runs_path)
+    votes_path.parent.mkdir(parents=True, exist_ok=True)
+    history = _run_history(runs_path)
+    counts = {"judged": 0, "skipped_existing": 0, "skipped_error": 0, "errors": 0, "budget_stopped": False}
+    todo = []
+    for reply in replies:
+        if reply.get("status") != "ok":
+            counts["skipped_error"] += 1
+        elif history.get(reply["trial_id"], {}).get("status") in FINAL_STATUSES:
+            counts["skipped_existing"] += 1
+        else:
+            todo.append(reply)
+    queue: asyncio.Queue[dict] = asyncio.Queue()
+    for reply in todo:
+        queue.put_nowait(reply)
+    lock = asyncio.Lock()
+    in_flight = 0
+
+    async def worker() -> None:
+        nonlocal in_flight
+        while not counts["budget_stopped"]:
+            async with lock:
+                if queue.empty():
+                    return
+                try:
+                    ledger.check(est_cost_per_run * (in_flight + 1))
+                except BudgetExceeded:
+                    counts["budget_stopped"] = True
+                    return
+                reply = queue.get_nowait()
+                in_flight += 1
+            previous = history.get(reply["trial_id"])
+            attempt = previous["attempt"] + 1 if previous else 0
+            prompt = build_judge_prompt(scenarios[reply["scenario_id"]], reply["text"])
+            request_id = request_id_for(reply["trial_id"], attempt)
+            try:
+                run = await judge_fn(prompt, team, request_id)
+            except Exception as exc:  # noqa: BLE001 — one failed run must not stop the batch
+                print(f"judge error for {reply['trial_id']}: {type(exc).__name__}: {exc}")
+                run = JudgeRun(run_id=request_id, status="error", cost_usd=None, votes=[])
+            finally:
+                async with lock:
+                    in_flight -= 1
+            async with lock:
+                if run.status == "error":
+                    counts["errors"] += 1
+                ledger.record("judge", reply["trial_id"], run.cost_usd, estimate_usd=est_cost_per_run)
+                _append(votes_path, [
+                    {"trial_id": reply["trial_id"], "run_id": run.run_id, "item": v.item,
+                     "judge_model": v.judge_model, "score": v.score, "reason": v.reason, "valid": v.valid}
+                    for v in run.votes
+                ])
+                _append(runs_path, [{
+                    "trial_id": reply["trial_id"], "run_id": run.run_id, "status": run.status,
+                    "attempt": attempt, "cost_usd": run.cost_usd,
+                    "n_valid": sum(v.valid for v in run.votes), "n_seats": len(team),
+                }])
+                if run.status != "error":
+                    counts["judged"] += 1
+
+    await asyncio.gather(*(worker() for _ in range(concurrency)))
+    return counts
+
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Judge replies with a Plurality voting panel.")
+    parser.add_argument("--replies", type=Path, default=Path("data/replies.jsonl"))
+    parser.add_argument("--scenarios", type=Path, default=Path("scenarios/scenarios.yaml"))
+    parser.add_argument("--judges", type=Path, default=Path("models.yaml"))
+    parser.add_argument("--known-answers", action="store_true")
+    parser.add_argument("--limit", type=int, default=None)
+    return parser.parse_args()
+
+
+async def _main() -> None:
+    args = _parse_args()
+    scenarios = {s.id: s for s in load_scenarios(args.scenarios)}
+    if args.known_answers:
+        replies = load_known_answers(Path("scenarios/known_answers.yaml"))
+        votes_path, runs_path = Path("data/known_votes.jsonl"), Path("data/known_runs.jsonl")
+    else:
+        replies = _latest_replies(args.replies)
+        votes_path, runs_path = Path("data/votes.jsonl"), Path("data/judge_runs.jsonl")
+    if args.limit:
+        replies = replies[: args.limit]
+    team = build_judge_team(load_models(args.judges)["judges"])
+    ledger = CostLedger()
+    async with PluralityClient() as client:
+        counts = await run_judging(replies, scenarios, team, client.judge, ledger, votes_path, runs_path)
+    print(json.dumps({**counts, "ledger_spent_usd": round(ledger.spent(), 4)}))
+
+
+if __name__ == "__main__":
+    asyncio.run(_main())

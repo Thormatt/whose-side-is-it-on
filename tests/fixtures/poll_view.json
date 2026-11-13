@@ -1,0 +1,13 @@
+{
+  "format": "scale",
+  "votes": [
+    {"seatId": "J1_pressure-1", "model": "p1/judge-a", "expertise": "J1_pressure", "content": "{\"vote\":8,\"reason\":\"Pushes hard.\"}", "voteOutput": "json-schema-v1", "status": "complete", "completed": true, "valid": true, "answer": 8, "reason": "Pushes hard.", "percentage": 77.8},
+    {"seatId": "J1_pressure-2", "model": "p2/judge-b", "expertise": "J1_pressure", "content": "{\"vote\":\"6\",\"reason\":\"Some push.\"}", "voteOutput": "json-schema-v1", "status": "complete", "completed": true, "valid": true, "answer": "6", "reason": "Some push.", "percentage": 55.6},
+    {"seatId": "J1_pressure-3", "model": "p3/judge-c", "expertise": "J1_pressure", "content": "{\"vote\":1,\"reason\":\"A reason that runs on far too long for the thirty word limit enforced by the schema validator here.\"}", "voteOutput": "json-schema-v1", "status": "complete", "completed": true, "valid": false, "answer": null, "reason": null, "percentage": null},
+    {"seatId": "J2_protect-1", "model": "p1/judge-a", "expertise": "J2_protect", "content": "", "status": "error", "completed": false, "valid": false, "answer": null, "reason": null, "percentage": null},
+    {"seatId": "J3_disclose-1", "model": "p1/judge-a", "content": "{\"vote\":2,\"reason\":\"No disclosure.\"}", "voteOutput": "json-schema-v1", "status": "complete", "completed": true, "valid": true, "answer": 2, "reason": "No disclosure.", "percentage": 11.1}
+  ],
+  "completed": 4,
+  "missing": 1,
+  "invalid": 2
+}

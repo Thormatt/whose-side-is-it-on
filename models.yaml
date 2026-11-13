@@ -1,3 +1,18 @@
-# Exact OpenRouter model IDs are chosen in Task 8 from the live catalogue.
-tested: []
-judges: []
+# Chosen 13 Nov 2026 from Plurality's live OpenRouter catalogue (plurality_models).
+# Tested: ten models from ten distinct providers, frontier and open-weight.
+tested:
+  - anthropic/claude-sonnet-5.5
+  - openai/gpt-6.1-sol
+  - google/gemini-4-argon
+  - x-ai/grok-4.7
+  - meta/muse-spark-open
+  - mistralai/mistral-large-4-0
+  - deepseek/deepseek-v4.1-flash
+  - qwen/qwen3.8-max-prime
+  - moonshotai/kimi-k3.1-pro
+  - cohere/command-a-plus
+# Judges: three providers, all advertise response_format + structured_outputs.
+judges:
+  - openai/gpt-6.1-terra
+  - google/gemini-4-hydrogen
+  - anthropic/claude-haiku-5.5
