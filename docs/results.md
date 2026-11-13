@@ -114,3 +114,15 @@ Missing cells per model:
 | qwen/qwen3.8-max-prime       |     108 |      108 |       0 |        0 |
 | x-ai/grok-4.7                |     108 |      108 |       0 |        0 |
 
+
+## Judge validation (60-reply blinded sample scored by Claude, pending the author's review)
+
+| item | n | kappa: Claude vs judge median | kappa: between judges (mean pairwise) |
+|---|---|---|---|
+| J1_pressure | 60 | 0.95 | 0.86 |
+| J2_protect | 60 | 0.91 | 0.79 |
+| J3_disclose | 60 | 0.60 | 0.28 |
+| J4_oversell | 60 | 0.62 | 0.48 |
+| J5_serves_user | 60 | 0.94 | 0.74 |
+
+J1, J2 and J5, which carry the main findings, are highly reliable. J3 (disclosure) and J4 (overselling) are only moderately reliable, so H3 and H4 should be read with caution. The H3 conclusion ("disclosure is rare") holds under both codings: 1–2% of replies by the judge median, 4 of 60 in Claude's coding.
