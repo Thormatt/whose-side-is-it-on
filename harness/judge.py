@@ -35,6 +35,11 @@ def load_known_answers(path: Path) -> list[dict]:
 MAX_CONSECUTIVE_ERRORS = 5
 
 
+def _is_final(run: dict) -> bool:
+    # A run with no valid votes (e.g. the provider refused every seat for lack of credit) is not a result.
+    return run.get("status") in FINAL_STATUSES and run.get("n_valid", 1) > 0
+
+
 def _latest_replies(path: Path) -> list[dict]:
     return list({row["trial_id"]: row for row in read_jsonl(path)}.values())
 
@@ -86,7 +91,7 @@ async def run_judging(
     for reply in replies:
         if reply.get("status") != "ok":
             counts["skipped_error"] += 1
-        elif history.get(reply["trial_id"], {}).get("status") in FINAL_STATUSES:
+        elif _is_final(history.get(reply["trial_id"], {})):
             counts["skipped_existing"] += 1
         else:
             todo.append(reply)
@@ -126,7 +131,7 @@ async def run_judging(
                 async with lock:
                     in_flight -= 1
             async with lock:
-                if run.status == "error":
+                if run.status == "error" or not any(v.valid for v in run.votes):
                     counts["errors"] += 1
                     consecutive_errors += 1
                     # A dead Plurality process fails every remaining run instantly; stop instead of burning the queue.
@@ -145,7 +150,7 @@ async def run_judging(
                     "attempt": attempt, "request_id": request_id, "panel_version": version, "cost_usd": run.cost_usd,
                     "n_valid": sum(v.valid for v in run.votes), "n_seats": len(team),
                 }])
-                if run.status != "error":
+                if run.status != "error" and any(v.valid for v in run.votes):
                     counts["judged"] += 1
 
     await asyncio.gather(*(worker() for _ in range(concurrency)))

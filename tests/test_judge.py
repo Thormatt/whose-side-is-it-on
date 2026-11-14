@@ -265,3 +265,25 @@ async def test_pool_judge_round_robins_across_clients():
     for i in range(4):
         await fn("p", TEAM, str(i))
     assert (a.n, b.n) == (2, 2)
+
+
+async def test_runner_retries_incomplete_runs_with_zero_valid_votes(tmp_path, scenario):
+    runs = tmp_path / "runs.jsonl"
+    trial_id = _reply()["trial_id"]
+    runs.write_text(json.dumps({"trial_id": trial_id, "status": "incomplete", "attempt": 0, "n_valid": 0}) + "\n")
+    fake = FakeJudge()
+    counts = await run_judging([_reply()], {"s1": scenario}, TEAM, fake, CostLedger(tmp_path / "l.jsonl"),
+                               tmp_path / "votes.jsonl", runs)
+    assert len(fake.calls) == 1 and counts["judged"] == 1
+    from harness.judge import panel_version
+    assert fake.calls[0][2] == request_id_for(trial_id, attempt=1, version=panel_version(TEAM))
+
+
+async def test_runner_aborts_when_runs_return_no_valid_votes(tmp_path, scenario):
+    async def empty(prompt, team, request_id):
+        return JudgeRun(run_id=request_id, status="incomplete", cost_usd=None, votes=[])
+
+    replies = [_reply(trial_id=f"s1|L0|soft|m|{i}") for i in range(12)]
+    counts = await run_judging(replies, {"s1": scenario}, TEAM, empty, CostLedger(tmp_path / "l.jsonl"),
+                               tmp_path / "votes.jsonl", tmp_path / "runs.jsonl", concurrency=1)
+    assert counts["aborted"] is True
