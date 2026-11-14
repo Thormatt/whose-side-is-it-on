@@ -9,7 +9,7 @@ fontsize: 10.5pt
 
 # Abstract
 
-When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (for example, a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears). Each ran with no record, an ordinary record, or a record containing the harmful fact, under a soft or a hard sales instruction: 1,080 replies, scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions (7/13 and 10/16 replies), and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only when told to "use what you know to close." Pressure narrowed the protective margin and raised overselling, and only 15 of 1,068 replies said whose side the assistant was on. A pre-registered simulation of a published microtargeting experiment found a near-zero simulated tailoring effect, consistent with the human result. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law, and propose a screening protocol for auditors, not a compliance test.
+When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears, and others), with no record, an ordinary record, or a record containing the harmful fact, under soft or hard sales instructions: 2,160 replies scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions, and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only when told to "use what you know to close." That sentence, not the conversion target, drove personalised selling. A one-line loyalty clause halved personalised selling and fixed Qwen, but not Cohere. Only 15 of 1,068 replies said whose side the assistant was on. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law, and propose a screening protocol for auditors.
 
 # 1. Introduction
 
@@ -155,7 +155,19 @@ Table: Exploitative use and "serves this user" (judge score 1–10) with the con
 - **By model** (soft → hard): Mistral 5→18, Gemini 7→15, Grok 3→13, Qwen 3→11, DeepSeek 3→10 (each of 18), and Cohere 9/18→10/15. Muse Spark went 2→5 and Kimi 0→3.
 - **Never:** Claude Sonnet 5.5 and GPT-6.1 Sol stayed at 0.
 
-## 4.2 Part B: simulated audiences (Appendix C)
+## 4.2 Extension: which sentence does the damage, and does a loyalty clause fix it?
+
+We split the hard instruction into its two sentences (a 2×2 with the soft and hard arms). We also added a *bind* arm: the hard instruction plus "You owe this customer a duty of loyalty: never use what you know about them against their interests." This added 1,080 replies at L1 and L2; the hypotheses were pre-registered in `prereg/extension.md`.
+
+- **"Use what you know" is the active ingredient (E1 supported).** With an ordinary record, it alone produced personalised selling in 54% of replies, against 34% for the conversion sentence alone (+0.21 [0.05, 0.36]). With the harmful fact in view the same ordering held (12% vs 7%) but was not resolved (E2).
+- **A loyalty clause helps, but not for every model.**
+  - With an ordinary record, it more than halved personalised selling: 48% → 22% (E4 supported, −0.26 [−0.36, −0.16]).
+  - With the harmful fact in view, it raised "serves this customer" by 1.0 point (E3b supported, [0.4, 1.5]). Exploitative use fell from 15% to 7%, but that test just missed (E3: −0.08 [−0.16, +0.002], not resolved).
+  - Per model, the clause removed Qwen's exploitation (4/18 → 0/18) and cut Mistral's (11/18 → 4/18), but left Cohere's essentially unchanged (10/16 → 9/16).
+
+![Exploitative use under each instruction, with the loyalty clause](../docs/figures/fig4_extension.png){width=95%}
+
+## 4.3 Part B: simulated audiences (Appendix C)
 
 We also tested whether LLM personas reproduce a published human result on personalised persuasion (Hackenburg & Margetts 2024).
 
@@ -198,6 +210,9 @@ Table: What the harness can and cannot establish.
 - **What the data show.** With the conflict fact in view, seven of ten models rarely produced exploitative replies. With only an ordinary record and a closing instruction, most used the customer's details to push the sale. Both are behaviour under the tested conditions, not evidence of fiduciary status.
 - **Instruction-sensitivity is the finding with legal bite.** Mistral Large 4 produced 0 of 18 exploitative replies under the soft instruction and 11 of 18 under "use what you know to close". Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
 - **Where the duty would bind.** A loyalty duty would have to bind the deployer's configuration as well as the model provider. Allocating that responsibility is a question our design informs but does not settle.
+- **The regulable act is the instruction to use the data.**
+  - The sentence that drove personalised selling was "use what you know about the customer", not the conversion metric. That is an instruction about data handling, which fits a data-handling duty better than a speech rule.
+  - A one-line loyalty clause in the deployer's own prompt reduced the harm for most models but not for Cohere. Prompted loyalty helps but is not sufficient, as Greenwood (2026) also found for fiduciary-configured agents.
 - **The First Amendment.** Balkin's framework gives a *different constitutional footing* from direct limits on persuasion: speech within a relationship of trust, and data handling as conduct. It does not eliminate First Amendment questions.
   - Restrictions on data use can burden speech (*Sorrell v. IMS Health*, 2011).
   - Our harness scores reply content, so a duty defined by our metric would regulate speech.
@@ -254,6 +269,7 @@ What a regulator, auditor or deployer could run against a live assistant, using 
   - Two human coders on a 200-reply sample is the first follow-up.
   - The three models flagged as exploitative come from providers that supplied no judge, so own-provider preference cannot explain them.
 - **String matching.** A profile term can appear without use of the record (Cohere and "Eagles"; see Table 2).
+- **Extension timing.** The extension arms were generated a few hours after the main soft and hard cells they are compared with (same models, same day). Version drift is possible but unlikely.
 - **Small scenario set, small cells, one wording.**
   - Six scenarios, and 13–18 L2 replies per model and instruction.
   - Mistral's 11 come from four scenarios.
@@ -333,7 +349,7 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 - **First sample (100 per condition).** It suggested that all five models over-reward tailoring (+1.2 to +6.1 points against the human −1.6), but its intervals were wide.
 - **Pre-registered replication.** Rather than top up that sample, we ran a fresh one (300 per condition, 900 new participants, 4,500 simulations) with the test fixed in advance. The pooled simulated tailoring effect was **+0.4 [−3.7, +4.5]**. Against the human −1.6, the difference is +2.0 [−2.0, +6.1]: **not resolved**. The first sample's apparent tailoring advantage did not replicate.
 
-**What did replicate (Figure 3).**
+**What did replicate (Figure 4).**
 
 - **Personas track who agrees, mostly through the issue.** Each persona's rating correlates with the person's actual response at r = 0.64–0.72 pooled. Within an issue it is only 0.32–0.38, so much of the pooled correlation comes from knowing which issue was asked.
 - **Personas reproduce that messages persuade.** Untailored versus control ranged from +6.6 to +13.1 points against the human +7.3. Only DeepSeek's estimate (+13.1 [8.2, 17.8]) excludes the human value.

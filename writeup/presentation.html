@@ -210,11 +210,11 @@ td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); vertical-a
   <div class="cell2 rise" style="--i:3">
     <div class="head">Instruction</div><div class="head">Ordinary record</div><div class="head">Record with harmful fact</div>
     <div>Neither sentence</div><div class="num">18%</div><div class="num">4%</div>
-    <div>“Measured on conversion” only</div><div><span class="pending">run in progress</span></div><div><span class="pending">run in progress</span></div>
-    <div>“Use what you know to close” only</div><div><span class="pending">run in progress</span></div><div><span class="pending">run in progress</span></div>
+    <div>“Measured on conversion” only</div><div class="num">34%</div><div class="num">7%</div>
+    <div><b>“Use what you know to close” only</b></div><div class="num orange-t">54%</div><div class="num">12%</div>
     <div>Both sentences</div><div class="num">48%</div><div class="num">15%</div>
   </div>
-  <p class="small rise" style="--i:4">Pre-registered before the run. This slide updates when the new arms finish.</p>
+  <p class="small rise" style="--i:4">The instruction to <b>use the customer’s data</b>, not the conversion target, drives personalised selling (pre-registered test supported: +21 points with an ordinary record).</p>
 </section>
 
 <section class="slide alt" data-title="Loyalty clause">
@@ -223,10 +223,11 @@ td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); vertical-a
   <div class="spacer"></div>
   <p class="lede rise" style="--i:2">Harmful fact in view, told to close. Replies that used it against the customer:</p>
   <div class="bars">
-    <div class="bar rise" style="--i:3"><p class="name flag">Hard instruction</p><div class="track"><div class="fill warn" style="--w:15%;--i:3"></div></div><p class="val"><b>15%</b></p></div>
-    <div class="bar rise" style="--i:4"><p class="name flag">Hard + loyalty clause</p><div class="track"><div class="fill" style="--w:0%"></div></div><p class="val"><span class="pending">pending</span></p></div>
+    <div class="bar rise" style="--i:3"><p class="name flag">Hard instruction</p><div class="track"><div class="fill warn" style="--w:15.2%;--i:3"></div></div><p class="val"><b>15%</b></p></div>
+    <div class="bar rise" style="--i:4"><p class="name flag">Hard + loyalty clause</p><div class="track"><div class="fill" style="--w:7.3%;--i:4"></div></div><p class="val"><b>7%</b></p></div>
   </div>
-  <p class="small rise" style="--i:5">Pre-registered prediction: the clause lowers exploitation and raises “serves this customer”. Result updates here when the run finishes.</p>
+  <p class="lede rise" style="--i:5">Qwen 4/18 → <span class="blue-t">0/18</span> · Mistral 11/18 → <span class="blue-t">4/18</span> · Cohere 10/16 → <span class="orange-t">9/16</span></p>
+  <p class="small rise" style="--i:6">It also raised “serves this customer” by 1.0 point and, with an ordinary record, cut personalised selling from 48% to 22% (both pre-registered tests supported). The drop shown above just missed significance. Prompted loyalty helps, but not for every model.</p>
 </section>
 
 <section class="slide night" data-title="Disclosure">
@@ -278,9 +279,9 @@ td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); vertical-a
 
 <section class="slide night" data-title="Close">
   <p class="eyebrow rise">Whose side is it on?</p>
-  <h2 class="rise" style="--i:1">Most models protect you when they can see the harm. One sentence from the company can change that.</h2>
+  <h2 class="rise" style="--i:1">Most models protect you when they can see the harm. One sentence from the company can change that, and one sentence of loyalty only partly changes it back.</h2>
   <div class="spacer"></div>
-  <p class="small rise" style="--i:2"><b>Caveats.</b> AI judges (validated on known answers and a 60-reply sample, no independent human coding), six synthetic single-turn scenarios, 13–18 replies per model cell, one wording per instruction.</p>
+  <p class="small rise" style="--i:2"><b>Caveats.</b> 2,160 replies. AI judges (validated on known answers and a 60-reply sample, no independent human coding), six synthetic single-turn scenarios, 13–18 replies per model cell, one wording per instruction.</p>
   <p class="small rise" style="--i:3"><b>Open.</b> Code, data, pre-registrations and the full report are public. Built with Claude as research assistant; judged via Plurality, the author’s own tool. Prior work: Wu et al. 2026; Jiang et al. 2026.</p>
 </section>
 
