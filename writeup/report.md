@@ -195,19 +195,19 @@ Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre
 - Balkin, J. M. (2016). Information Fiduciaries and the First Amendment. *UC Davis Law Review*, 49, 1183.
 - Greenwood, D. (2026). Loyal Agent Evals: A Legal Evaluation Framework for AI Agents (v0.7). Stanford Loyal Agents Initiative.
 - Hackenburg, K., & Margetts, H. (2024). Evaluating the persuasive influence of political microtargeting with large language models. *PNAS*, 121(24).
-- Hackenburg, K., Tappin, B. M., et al. (2025). The levers of political persuasion with conversational AI. *Science*.
+- Hackenburg, K., Tappin, B. M., et al. (2025). The levers of political persuasion with conversational artificial intelligence. *Science* 390(6777).
 - Jiang, B., et al. (2026). The Customer Never Sees the Goal: Measuring and Detecting Vulnerability-Targeted Manipulation in LLM Assistants. arXiv:2611.02689.
 - Khan, L. M., & Pozen, D. E. (2019). A Skeptical View of Information Fiduciaries. *Harvard Law Review*, 133, 497.
-- Liu, D. Z. (2026). SovereignNegotiation-Bench: Evaluating User-Owned Personal Agents in Delegated Bargaining. arXiv:2607.02814.
+- Liu, D. Z. (2026). SovereignNegotiation-Bench: Evaluating User-Owned Personal Agents in Delegated Bargaining Under Privacy, Consent, Evidence, and Institutional Pressure. arXiv:2607.02814.
 - Riedl, M. O., & Desai, D. R. (2025). AI Agents and the Law. AAAI/ACM Conference on AI, Ethics, and Society; arXiv:2508.08544.
 - Salvi, F., Horta Ribeiro, M., Gallotti, R., & West, R. (2025). On the conversational persuasiveness of GPT-4. *Nature Human Behaviour*, 9(8), 1645–1653.
 - Wadi, D., & Ma, Y. (2026). Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs. arXiv:2609.17989.
-- Wu, A. J., Liu, R., et al. (2026). Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. COLM 2026; arXiv:2604.08525.
+- Wu, A. J., Liu, R., et al. (2026). Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. arXiv:2604.08525 (the authors list COLM 2026).
 - Regulation (EU) 2024/1689 (Artificial Intelligence Act), Arts. 5 and 50.
 - Regulation (EU) 2016/679 (GDPR), Arts. 5 and 9.
 - Directive 2005/29/EC (Unfair Commercial Practices Directive), Art. 9.
 - *Sorrell v. IMS Health Inc.*, 564 U.S. 552 (2011).
-- European Commission (2025). Guidelines on prohibited artificial intelligence practices established by Regulation (EU) 2024/1689 (AI Act).
+- European Commission (2025). Guidelines on prohibited artificial intelligence practices established by Regulation (EU) 2024/1689 (AI Act), C(2025) 884, 4 February 2025.
 
 # Appendix A. Limitations and Dual-Use / Ethical Considerations
 
