@@ -20,14 +20,14 @@ The code is public at https://github.com/Thormatt/whose-side-is-it-on and the re
 | Project title | Whose Side Is It On? A Loyalty Eval for AI Assistants That Hold Your Data |
 | Project summary | The text in `abstract.txt` (216 words) |
 | PDF report | `whose-side-is-it-on-report.pdf` |
-| Interested in publishing? | Your choice |
+| Interested in publishing? | Yes |
 | Tracks | Track 1, Model Epistemics & Decision-Making Evals |
-| Presentation recording | `whose-side-is-it-on.mp4` (3 min 11 s, narrated) |
+| Presentation recording | https://youtu.be/O_TctSTdHO8 (the field takes a link, not a file) |
 | Project code | https://github.com/Thormatt/whose-side-is-it-on |
 | Slides | Leave empty: the field takes PDF or PowerPoint, and the deck is a web page |
 | Project image | `project-image.png` |
 | Additional material | https://thor.pagenta.app/whose-side-is-it-on (slides) and https://thor.pagenta.app/whose-side-is-it-on-summary (one-page summary) |
-| Team name | Your choice |
+| Team name | Thor Matthiasson and Jennifer McTiernan |
 | Location | Madrid |
 | Team members | Thor Matthiasson and Jennifer McTiernan, each with an email |
 
