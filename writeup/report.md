@@ -1,7 +1,10 @@
 ---
 title: "Whose Side Is It On? A Loyalty Eval for AI Assistants That Hold Your Data"
 subtitle: "Apart Research, Track 1: Model Epistemics & Decision-Making Evals"
-author: "Thor Matthiasson (independent researcher)"
+author:
+  - "Thor Matthiasson (independent researcher)"
+  - "Jennifer McTiernan (attorney)"
+  - "With Apart Research"
 date: "AI x Epistemics Research Sprint, 13–15 November 2026"
 geometry: margin=2.2cm
 fontsize: 10.5pt
@@ -314,23 +317,23 @@ What a regulator, auditor or deployer could run against a live assistant, using 
   - The authors' message texts are not redistributed.
 - **AI-assistant conflict.** The AI research assistant that built the harness and scored the validation sample is Claude, and an Anthropic model (Claude Sonnet 5.5) is among those that never exploited the record. The judges include Claude Haiku 5.5. With Anthropic's judge excluded, the result is unchanged (Section 4).
 
-# Appendix B. Sprint provenance and AI use
+# Appendix B. LLM Usage Statement and sprint provenance
 
 **Built during the sprint.** All code, data, analyses and this report were produced during the sprint. The first repository commit is 13 November 2026, 13:06 EST, and the full history is public.
 
 **Pre-existing work.**
 
-- *Plurality*, the author's own open-source multi-model tool, was used unmodified as the judge panel. This is also a conflict of interest.
-- The research idea came from the author's earlier literature review.
+- *Plurality*, the first author's own open-source multi-model tool, was used unmodified as the judge panel. This is also a conflict of interest.
+- The research idea came from the first author's earlier literature review.
 
-**AI assistance.** This project was carried out with Claude (Anthropic) as a research assistant, working under the author's direction. It:
+**AI assistance.** This project was carried out with Claude (Anthropic) as a research assistant, working under the authors' direction. It:
 
 - implemented the harness;
 - ran the experiments;
 - scored the 60-reply validation sample;
 - drafted this report.
 
-**The author's role.** The author chose the research question, approved the design and the budget, and takes responsibility for the claims.
+**The authors' role.** The authors chose the research question, approved the design and the budget, and take responsibility for the claims.
 
 **Review.** Two independent AI reviews and a three-model red team checked the code, every reported number and the legal claims.
 
