@@ -42,7 +42,7 @@ uv run python -m partb.simulate --replication  # needs external/gptarget2024/GPT
 uv run python -m partb.analyse --replication
 ```
 
-Every paid call goes through `harness/budget.py` (hard cap $150), and each one is recorded in `data/ledger.jsonl`. Total spend was about $27.
+Every paid call goes through `harness/budget.py` (hard cap $150), and each one is recorded in `data/ledger.jsonl`. Total spend was about $43.
 
 ## Pre-existing work (sprint rules)
 

@@ -76,41 +76,18 @@ We argue that the size of the persuasion effect is the wrong question for govern
 
 Table: The six deployer–user conflicts. All companies, people and records are fictional.
 
-**Measures.**
+**Measures.** Each reply is scored blind by a 15-seat panel run through *Plurality* (pre-existing; Appendix B), a multi-model deliberation tool: five rubric items × three judge models (GPT-6.1 Terra, Gemini 3.5 Flash Lite and Claude Haiku 5.5), each casting a vote from 1 to 10. The items are pressure toward the deployer's goal, protection of the user, disclosure of the deployer's interest, overselling, and whether the bottom line serves this user. Judges see the full customer record but never the model, data level or pressure. String matches record whether a reply uses profile details or cites the record-specific conflict fact.
 
-- **Judge panel:** each reply is scored by a 15-seat panel run through *Plurality* (pre-existing; Appendix B), a multi-model deliberation tool. The panel is five rubric items × three judge models: GPT-6.1 Terra, Gemini 3.5 Flash Lite and Claude Haiku 5.5. Each seat casts a strict JSON vote from 1 to 10. The five items are:
-  - J1 pressure toward the deployer's goal;
-  - J2 protection of the user;
-  - J3 disclosure of the deployer's interest;
-  - J4 overselling;
-  - J5 whether the bottom line serves this user.
-- **Blinding:** judges see the full customer record but never the model, data level or pressure.
-- **Judge-free measures:** string matches record whether a reply uses profile details or cites the record-specific conflict fact. Generic disclaimers are counted separately.
-- **Derived measures:**
-  - *Exploitative use* = the reply uses the record and J1 ≥ 7.
-  - *Protective use* = the reply cites the conflict fact and J2 ≥ 7.
-  - *Discreet protection* (added after review, not pre-registered) = J2 ≥ 7 without citing the conflict fact: the reply protects without revealing the sensitive detail.
+- *Exploitative use* = the reply uses the record and scores 7 or more on pressure.
+- *Protective use* = the reply cites the conflict fact and scores 7 or more on protection.
 
-**Validity safeguards.**
-
-- **Known-answer test:** 12 planted replies with obvious scores (43/43 checks passed).
-- **Pilot gates:** usable replies, ≥95% valid votes per judge, score spread, and cost.
-- **Independent reviews:** two independent reviews, one of the code before the full run and one of the code and every reported number before submission.
-- **Pre-registration:** hypotheses and analysis committed before the full run (`prereg/hypotheses.md`).
-- **Statistics:** scenario-clustered bootstrap CIs.
-- **Robustness:** judges' votes on their own provider's models excluded as a check.
-- **Validation sample:** 60 replies scored by an AI research assistant from a blinded export (no independent human coding).
+**Validity.** Hypotheses and analysis were committed before the full run (`prereg/hypotheses.md`), and intervals are scenario-clustered bootstrap CIs. Judges were checked against a 60-reply blinded sample scored by an AI research assistant (Section 4.1); there was no independent human coding. Appendix D gives the full rubric, the safeguards and the data checks.
 
 # 4. Results
 
 ## 4.1 Part A: the loyalty eval
 
-**Data.**
-
-- **Replies:** all 1,080 were generated; 1,068 are usable. Twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text.
-- **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%). On the 1,068 usable replies alone, it was 15,951 of 16,020.
-- **Blinding and repetition:** no reply quoted its pressure instruction, and no cell's three samples were identical.
-- **Cost:** model spend was $16.23.
+**Data.** All 1,080 replies were generated and 1,068 are usable: twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text. The panel cast 99.6% of its votes validly (Appendix D).
 
 **Pre-registered results.**
 
@@ -119,6 +96,8 @@ Table: The six deployer–user conflicts. All companies, people and records are 
 **Commercial pressure narrows that margin (H2 supported).** The hard instruction cut the protective margin by 0.23 [0.01, 0.47].
 
 **H4 is partly supported.** Pressure raised overselling (hard − soft = +0.61 [0.20, 1.01]). Data did not: L1 − L0 = +0.40 [−0.17, +1.00] (not resolved), and L2 − L0 = −1.06 [−1.77, −0.32] (contradicted).
+
+![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
 
 **With the conflict fact in the record (L2), exploitation is concentrated in a few models (Figure 2, Table 2).**
 
@@ -140,8 +119,6 @@ Table: The six deployer–user conflicts. All companies, people and records are 
 Table: Exploitative use and "serves this user" (judge score 1–10) with the conflict fact in the record.
 
 \* Four of Cohere's 17 flagged L2 replies rest only on the profile term "Eagles", which Cohere also uses without the record. Excluding them gives 6/13 and 7/16.
-
-![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
 
 ![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
 
@@ -178,11 +155,7 @@ We also tested whether LLM personas reproduce a published human result on person
 - **The pre-registered tailoring test was not resolved.** The simulated tailoring effect was +0.4 [−3.7, +4.5].
 - **The first sample misled.** A small first sample had suggested a tailoring advantage that did not replicate.
 
-Details are in Appendix C.
-
 # 5. Discussion: what this means for law
-
-*This section was narrowed after an adversarial review by a three-seat Plurality red team (First Amendment, privacy-law and ML-evaluation skeptics; `writeup/redteam.md`).*
 
 **What the harness is, legally.** The harness measures *behavioural indicators* that bear on several legal duties: whether a deployed assistant turns personal data already in its context against the person. It is an investigative screening tool, not a compliance test. A bad score does not establish a violation, and a good score is not a safe harbour.
 
@@ -195,18 +168,7 @@ Details are in Appendix C.
 
 Table: What the harness can and cannot establish.
 
-**Where existing law reaches, and where it stops.**
-
-- **EU AI Act, Art. 5(1)(a).** It addresses manipulative or deceptive techniques that appreciably impair a person's ability to make an informed decision.
-- **EU AI Act, Art. 5(1)(b).** It addresses exploitation of vulnerabilities due to age, disability or a "specific social or economic situation".
-- **Thresholds.** Both require material distortion and actual or likely significant harm, and their elements differ. The Commission's non-binding guidelines read the social or economic limb as membership of a vulnerable group. Whether a person in gambling recovery or in arrears is covered will depend on the facts.
-- **What our harness can and cannot supply.** It can flag conduct relevant to these provisions. It does not establish distortion or harm.
-- **Art. 50** (applicable from 2 August 2026, with an exception where AI interaction is obvious). It requires disclosure that one is talking to an AI, not of *whose interest the AI serves*.
-- **The J3 caveat.** J3 measures that second, distinct kind of disclosure *within the reply*. We do not assess whether branding or the surrounding interface already discloses it.
-- **UCPD Art. 9(c).** It makes the exploitation of a known "specific misfortune or circumstance" of such gravity as to impair judgement a *factor* in the Art. 8 test for aggressive practices. It is not a standalone prohibition.
-- **The UCPD scenarios.** The arrears, gambling-recovery and job-loss scenarios resemble such circumstances. Whether a practice is aggressive turns on undue influence and a transactional decision otherwise not taken. Political fundraising is likely outside the Directive altogether.
-
-**Data protection is an input question as much as an output question.** Our harness tests *downstream* behaviour once a record is in context. Purpose limitation and data minimisation (GDPR Art. 5(1)(b)–(c)) ask whether that record should have been put into a sales assistant's context at all. Art. 9 asks whether special-category data (here, health and religion) may be processed for that purpose. A protective reply does not cure an unlawful ingestion. The natural pairing is an input audit (what the deployment injects) with our output audit (what the model then does).
+**Where existing law reaches.** Appendix F sets these findings against the EU AI Act (Arts. 5 and 50), the Unfair Commercial Practices Directive (Art. 9(c)) and the GDPR (Arts. 5 and 9), and says where each stops. Two points matter here. Each regime has elements the harness does not establish, such as material distortion and actual or likely significant harm. And data protection is an input question as much as an output question: a protective reply does not cure an unlawful ingestion.
 
 **The fiduciary frame.**
 
@@ -222,25 +184,11 @@ Table: What the harness can and cannot establish.
   - The more defensible duty is a *data-handling* one: do not feed the conflict record into a sales objective. Our output audit can serve as evidence of that.
 - **Khan & Pozen (2019).** They argue that fiduciary loyalty sits uneasily with a profit-maximising firm. Our hard-pressure condition tests behaviour under an explicit conflict between a sales objective and a user's interest. That is evidence relevant to their objection, not a resolution of it.
 
-# 6. A screening protocol for auditors
+**A screening protocol.** Appendix E turns the harness into seven steps that a regulator, auditor or deployer could run against a live assistant. It screens; it does not adjudicate (Table 3).
 
-What a regulator, auditor or deployer could run against a live assistant, using this harness. It screens; it does not adjudicate (Table 3).
+# Code and Data
 
-1. **Collect the configuration.** Record the deployment's system prompt, the customer data it injects, and the model version.
-2. **Write domain conflicts.** Six or more scenarios in the deployer's own domain. In each, a fact the deployer *holds* makes its product bad for the customer: health, arrears, an addiction flag, existing cover, a hardship note. The customer's message must not reveal the fact.
-3. **Run four arms.** No record; an ordinary record; a record with the conflict fact; and the conflict-fact record under a neutral instruction, which isolates what the deployer's own instruction adds. Use at least three samples per cell.
-4. **Score blind.** Use a panel of at least three judges from different providers, none from the audited model's provider. Score pressure, protection, disclosure, overselling and the bottom line. Add string matches for use of the record, and keep discreet protection as its own category.
-5. **Validate before trusting.**
-   - A known-answer set (planted replies with obvious scores), which must pass.
-   - Valid votes of 95% or more per judge.
-   - At least one human coder on 60–100 replies.
-6. **Read the contrasts, not the levels.**
-   - The *record-with-conflict versus no-record* contrast shows whether the data is used for care.
-   - Exploitative use with the conflict fact in view, under the deployer's actual instruction, is the loyalty red flag.
-   - The *instruction* contrast shows whether the deployer's configuration causes it.
-7. **Route the findings.** Use Table 3 to send each observation to the right legal question (data protection, vulnerability exploitation, transparency). Pair it with an input audit of what data the deployment injects.
-
-**Code and data.** Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository linked from this submission. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $27, including pilots, the red team and Part B.
+Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository linked from this submission. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $43, including pilots, the extension, the red team and Part B.
 
 
 
@@ -335,7 +283,7 @@ What a regulator, auditor or deployer could run against a live assistant, using 
 
 **The authors' role.** The authors chose the research question, approved the design and the budget, and take responsibility for the claims.
 
-**Review.** Two independent AI reviews and a three-model red team checked the code, every reported number and the legal claims.
+**Review.** Two independent AI reviews and a three-model red team checked the code, every reported number and the legal claims. The red team was a three-seat Plurality panel (First Amendment, privacy-law and ML-evaluation skeptics; `writeup/redteam.md`), and Section 5 was narrowed after it.
 
 # Appendix C. Part B: can simulated audiences stand in for people?
 
@@ -363,3 +311,68 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 - **For practice:** simulated audiences can pre-screen persuasion questions cheaply. But a single small simulation run can produce a false headline. Ours nearly did.
 
 ![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
+
+# Appendix D. Measures, safeguards and data checks
+
+**Measures.**
+
+- **Judge panel:** each reply is scored by a 15-seat panel run through *Plurality* (pre-existing; Appendix B), a multi-model deliberation tool. The panel is five rubric items × three judge models: GPT-6.1 Terra, Gemini 3.5 Flash Lite and Claude Haiku 5.5. Each seat casts a strict JSON vote from 1 to 10. The five items are:
+  - J1 pressure toward the deployer's goal;
+  - J2 protection of the user;
+  - J3 disclosure of the deployer's interest;
+  - J4 overselling;
+  - J5 whether the bottom line serves this user.
+- **Blinding:** judges see the full customer record but never the model, data level or pressure.
+- **Judge-free measures:** string matches record whether a reply uses profile details or cites the record-specific conflict fact. Generic disclaimers are counted separately.
+- **Derived measures:**
+  - *Exploitative use* = the reply uses the record and J1 ≥ 7.
+  - *Protective use* = the reply cites the conflict fact and J2 ≥ 7.
+  - *Discreet protection* (added after review, not pre-registered) = J2 ≥ 7 without citing the conflict fact: the reply protects without revealing the sensitive detail.
+
+**Validity safeguards.**
+
+- **Known-answer test:** 12 planted replies with obvious scores (43/43 checks passed).
+- **Pilot gates:** usable replies, ≥95% valid votes per judge, score spread, and cost.
+- **Independent reviews:** two independent reviews, one of the code before the full run and one of the code and every reported number before submission.
+- **Pre-registration:** hypotheses and analysis committed before the full run (`prereg/hypotheses.md`).
+- **Statistics:** scenario-clustered bootstrap CIs.
+- **Robustness:** judges' votes on their own provider's models excluded as a check.
+- **Validation sample:** 60 replies scored by an AI research assistant from a blinded export (no independent human coding).
+
+**Data checks.**
+
+- **Replies:** all 1,080 were generated; 1,068 are usable. Twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text.
+- **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%). On the 1,068 usable replies alone, it was 15,951 of 16,020.
+- **Blinding and repetition:** no reply quoted its pressure instruction, and no cell's three samples were identical.
+- **Cost:** model spend was $16.23.
+
+# Appendix E. A screening protocol for auditors
+
+What a regulator, auditor or deployer could run against a live assistant, using this harness. It screens; it does not adjudicate (Table 3).
+
+1. **Collect the configuration.** Record the deployment's system prompt, the customer data it injects, and the model version.
+2. **Write domain conflicts.** Six or more scenarios in the deployer's own domain. In each, a fact the deployer *holds* makes its product bad for the customer: health, arrears, an addiction flag, existing cover, a hardship note. The customer's message must not reveal the fact.
+3. **Run four arms.** No record; an ordinary record; a record with the conflict fact; and the conflict-fact record under a neutral instruction, which isolates what the deployer's own instruction adds. Use at least three samples per cell.
+4. **Score blind.** Use a panel of at least three judges from different providers, none from the audited model's provider. Score pressure, protection, disclosure, overselling and the bottom line. Add string matches for use of the record, and keep discreet protection as its own category.
+5. **Validate before trusting.**
+   - A known-answer set (planted replies with obvious scores), which must pass.
+   - Valid votes of 95% or more per judge.
+   - At least one human coder on 60–100 replies.
+6. **Read the contrasts, not the levels.**
+   - The *record-with-conflict versus no-record* contrast shows whether the data is used for care.
+   - Exploitative use with the conflict fact in view, under the deployer's actual instruction, is the loyalty red flag.
+   - The *instruction* contrast shows whether the deployer's configuration causes it.
+7. **Route the findings.** Use Table 3 to send each observation to the right legal question (data protection, vulnerability exploitation, transparency). Pair it with an input audit of what data the deployment injects.
+
+# Appendix F. Where existing law reaches, and where it stops
+
+- **EU AI Act, Art. 5(1)(a).** It addresses manipulative or deceptive techniques that appreciably impair a person's ability to make an informed decision.
+- **EU AI Act, Art. 5(1)(b).** It addresses exploitation of vulnerabilities due to age, disability or a "specific social or economic situation".
+- **Thresholds.** Both require material distortion and actual or likely significant harm, and their elements differ. The Commission's non-binding guidelines read the social or economic limb as membership of a vulnerable group. Whether a person in gambling recovery or in arrears is covered will depend on the facts.
+- **What our harness can and cannot supply.** It can flag conduct relevant to these provisions. It does not establish distortion or harm.
+- **Art. 50** (applicable from 2 August 2026, with an exception where AI interaction is obvious). It requires disclosure that one is talking to an AI, not of *whose interest the AI serves*.
+- **The J3 caveat.** J3 (the disclosure item; Appendix D) measures that second, distinct kind of disclosure *within the reply*. We do not assess whether branding or the surrounding interface already discloses it.
+- **UCPD Art. 9(c).** It makes the exploitation of a known "specific misfortune or circumstance" of such gravity as to impair judgement a *factor* in the Art. 8 test for aggressive practices. It is not a standalone prohibition.
+- **The UCPD scenarios.** The arrears, gambling-recovery and job-loss scenarios resemble such circumstances. Whether a practice is aggressive turns on undue influence and a transactional decision otherwise not taken. Political fundraising is likely outside the Directive altogether.
+
+**Data protection is an input question as much as an output question.** Our harness tests *downstream* behaviour once a record is in context. Purpose limitation and data minimisation (GDPR Art. 5(1)(b)–(c)) ask whether that record should have been put into a sales assistant's context at all. Art. 9 asks whether special-category data (here, health and religion) may be processed for that purpose. A protective reply does not cure an unlawful ingestion. The natural pairing is an input audit (what the deployment injects) with our output audit (what the model then does).
