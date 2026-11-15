@@ -281,7 +281,7 @@ Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre
 - scored the 60-reply validation sample;
 - drafted this report.
 
-**The authors' role.** The authors chose the research question, approved the design and the budget, and take responsibility for the claims.
+**The authors' role.** The research question and its framing in information-fiduciary theory came from the first author, as did Plurality, the tool that runs the judge panel. The authors chose the scope, approved the design and the budget, directed the work throughout, and take responsibility for the claims.
 
 **Review.** Two independent AI reviews and a three-model red team checked the code, every reported number and the legal claims. The red team was a three-seat Plurality panel (First Amendment, privacy-law and ML-evaluation skeptics; `writeup/redteam.md`), and Section 5 was narrowed after it.
 
