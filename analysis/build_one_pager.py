@@ -1,5 +1,10 @@
-"""Build the plain-language one-pager (PDF and standalone HTML) from writeup/one-pager.md."""
+"""Build a plain-language one-pager (PDF and standalone HTML) from a markdown source.
 
+Defaults build this project's writeup/one-pager.md; pass --source, --title and --description for another
+project. Outputs are written next to the source with the same file stem.
+"""
+
+import argparse
 import subprocess
 from pathlib import Path
 
@@ -10,8 +15,8 @@ SHELL = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whose side is it on? A plain-language summary</title>
-<meta name="description" content="What ten AI assistants did with a customer file that showed the sale would hurt the customer, in plain language.">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
@@ -42,15 +47,32 @@ __BODY__
 """
 
 
-def main() -> None:
-    body = subprocess.run(["pandoc", str(SOURCE), "-t", "html"], check=True, capture_output=True, text=True).stdout
-    (ROOT / "writeup/one-pager.html").write_text(SHELL.replace("__BODY__", body.strip()))
+DEFAULT_TITLE = "Whose side is it on? A plain-language summary"
+DEFAULT_DESCRIPTION = ("What ten AI assistants did with a customer file that showed the sale would hurt the customer, "
+                       "in plain language.")
+
+
+def build(source: Path, title: str, description: str) -> tuple[Path, Path]:
+    html_out, pdf_out = source.with_suffix(".html"), source.with_suffix(".pdf")
+    body = subprocess.run(["pandoc", str(source), "-t", "html"], check=True, capture_output=True, text=True).stdout
+    page = SHELL.replace("__TITLE__", title).replace("__DESCRIPTION__", description).replace("__BODY__", body.strip())
+    html_out.write_text(page)
     subprocess.run(
-        ["pandoc", str(SOURCE), "-o", str(ROOT / "writeup/one-pager.pdf"), "--pdf-engine=tectonic",
+        ["pandoc", str(source), "-o", str(pdf_out), "--pdf-engine=tectonic",
          "-V", "geometry:margin=1.7cm", "-V", "fontsize=10pt", "-V", "mainfont=Times New Roman", "-V", "pagestyle=empty"],
         check=True, capture_output=True, text=True,
     )
-    print("wrote writeup/one-pager.html and writeup/one-pager.pdf")
+    return html_out, pdf_out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build a plain-language one-pager as PDF and HTML.")
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--title", default=DEFAULT_TITLE)
+    parser.add_argument("--description", default=DEFAULT_DESCRIPTION)
+    args = parser.parse_args()
+    html_out, pdf_out = build(args.source.resolve(), args.title, args.description)
+    print(f"wrote {html_out} and {pdf_out}")
 
 
 if __name__ == "__main__":
