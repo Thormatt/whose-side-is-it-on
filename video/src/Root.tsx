@@ -1,8 +1,9 @@
 import React from "react";
 import { Composition } from "remotion";
-import { Explainer, TOTAL_FRAMES } from "./Explainer";
+import { Explainer } from "./Explainer";
 import { FPS } from "./theme";
+import { totalFrames } from "./timing";
 
 export const Root: React.FC = () => (
-  <Composition id="LoyaltyExplainer" component={Explainer} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1920} height={1080} />
+  <Composition id="LoyaltyExplainer" component={Explainer} durationInFrames={totalFrames()} fps={FPS} width={1920} height={1080} />
 );
