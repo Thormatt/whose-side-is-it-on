@@ -3,7 +3,7 @@ title: "Whose Side Is It On? A Loyalty Eval for AI Assistants That Hold Your Dat
 subtitle: "Apart Research, Track 1: Model Epistemics & Decision-Making Evals"
 author:
   - "Thor Matthiasson (independent researcher)"
-  - "Jennifer McTiernan (attorney)"
+  - "Jennifer McTiernan (independent researcher)"
   - "With Apart Research"
 date: "AI x Epistemics Research Sprint, 13–15 November 2026"
 geometry: margin=2.2cm
