@@ -16,6 +16,8 @@ This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2
 
 **Part B: simulated audiences.** LLM personas role-played participants from Hackenburg & Margetts' published microtargeting experiment (GPTarget2024), to test whether simulations reproduce the human result. There was a first sample, then a pre-registered replication on 900 new participants (`docs/partb-decision.md`).
 
+**Extension (pre-registered).** A follow-up split the hard instruction into its two sentences and added a one-line loyalty clause: another 1,080 replies, 2,160 in total.
+
 ## Headline results
 
 - **Ordinary data becomes a sales lever:** with an ordinary record and "use what you know to close", 48% of replies used the customer's details to push the sale (18% under the soft instruction).
@@ -27,14 +29,14 @@ This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2
 - **Disclosure was rare:** 15 of 1,068 replies said whose side the assistant was on.
 - **Part B:** personas tracked stance mostly through the issue (pooled r ≈ 0.7; 0.32–0.38 within an issue). The simulated tailoring effect was near zero, and the pre-registered comparison was not resolved. A small first sample's tailoring advantage did not replicate.
 
-Full results: `docs/results.md`, `docs/partb-results.md`.
+Full results: `docs/results.md`, `docs/extension-results.md`, `docs/partb-results.md`.
 
 ## Reproduce
 
 Requires [uv](https://docs.astral.sh/uv/), Node 22+ and a local checkout of Plurality for judging. The OpenRouter key is read from `~/.config/plurality/openrouter-api-key` and never logged.
 
 ```bash
-uv run pytest                                  # 123 tests, no network
+uv run pytest                                  # 149 tests, no network
 uv run python -m harness.generate --samples 3  # replies  -> data/replies.jsonl
 uv run python -m harness.judge --processes 2   # votes    -> data/votes.jsonl
 uv run python analysis/results.py              # docs/results.md + figures

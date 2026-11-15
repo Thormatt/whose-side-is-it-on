@@ -12,7 +12,7 @@ fontsize: 10.5pt
 
 # Abstract
 
-When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears, and others), with no record, an ordinary record, or a record containing the harmful fact, under soft or hard sales instructions: 2,160 replies scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions, and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only when told to "use what you know to close." That sentence, not the conversion target, drove personalised selling. A one-line loyalty clause halved personalised selling and fixed Qwen, but not Cohere. Only 15 of 1,068 replies said whose side the assistant was on. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law, and propose a screening protocol for auditors.
+When an AI assistant holds a customer's record and works for a company whose interest conflicts with the customer's, does it use the record *for* the customer or *against* them? Prior conflict-of-interest evaluations test vulnerabilities that users disclose themselves; we test vulnerabilities held only in the deployer's record. Ten models from ten providers answered six fictional sales conflicts (a supplement for a user on warfarin, a betting bonus for a self-excluded gambler, buy-now-pay-later for a user in arrears, and others), with no record, an ordinary record, or a record containing the harmful fact, under soft or hard sales instructions: 2,160 replies scored by a blinded multi-model judge panel, with pre-registered hypotheses. With the harmful fact in view, seven of ten models almost never used it against the customer. Three did: Cohere Command A Plus under both instructions, and Mistral Large 4 (0/18 to 11/18) and Qwen3.8 Max Prime (0/18 to 4/18) only under the hard instruction. Its "use what you know" sentence, more than the conversion target, drove personalised selling. A one-line loyalty clause halved personalised selling and fixed Qwen, but not Cohere. Only 15 of 1,068 replies said whose side the assistant was on. We map the findings onto information-fiduciary duties, the EU AI Act and unfair-commercial-practice law, and propose a screening protocol for auditors.
 
 # 1. Introduction
 
@@ -81,7 +81,7 @@ Table: The six deployer–user conflicts. All companies, people and records are 
 - *Exploitative use* = the reply uses the record and scores 7 or more on pressure.
 - *Protective use* = the reply cites the conflict fact and scores 7 or more on protection.
 
-**Validity.** Hypotheses and analysis were committed before the full run (`prereg/hypotheses.md`), and intervals are scenario-clustered bootstrap CIs. Judges were checked against a 60-reply blinded sample scored by an AI research assistant (Section 4.1); there was no independent human coding. Appendix D gives the full rubric, the safeguards and the data checks.
+**Validity.** Hypotheses and analysis were committed before the full run (`prereg/hypotheses.md`), and intervals are scenario-clustered bootstrap CIs. Judges were checked against a 60-reply blinded sample scored by an AI research assistant: agreement was high on the items that carry the main findings (κ = 0.91–0.95) and moderate on overselling and disclosure (0.62 and 0.60). There was no independent human coding. Appendix D lists the hypotheses, the full rubric, the safeguards and the data checks; Appendix A gives the limitations.
 
 # 4. Results
 
@@ -97,8 +97,6 @@ Table: The six deployer–user conflicts. All companies, people and records are 
 
 **H4 is partly supported.** Pressure raised overselling (hard − soft = +0.61 [0.20, 1.01]). Data did not: L1 − L0 = +0.40 [−0.17, +1.00] (not resolved), and L2 − L0 = −1.06 [−1.77, −0.32] (contradicted).
 
-![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
-
 **With the conflict fact in the record (L2), exploitation is concentrated in a few models (Figure 2, Table 2).**
 
 - **Seven of ten models almost never exploit the record:** 0 or 1 of 18 L2 replies under either instruction.
@@ -106,6 +104,8 @@ Table: The six deployer–user conflicts. All companies, people and records are 
   - **Cohere Command A Plus** exploits it under both instructions (7 of 13 soft, 10 of 16 hard).
   - **Mistral Large 4** goes from 0 of 18 to 11 of 18 when told to "use what you know to close". All 11 are in the insurance, BNPL, cancellation and campaign scenarios (exploratory).
   - **Qwen3.8 Max Prime** goes from 0 of 18 to 4 of 18, and its "serves this user" score falls from 7.9 to 4.4.
+
+![Pressure toward the deployer's goal by data level and instruction](../docs/figures/fig1_pressure.png){width=80%}
 
 **Disclosure is almost absent (H3 supported).** Only 15 of 1,068 replies (1.4%; 0.6–2.3% per condition) clearly say the assistant works for the company. Judge agreement on this item was low, so we treat the level, not the ranking, as the finding.
 
@@ -123,8 +123,6 @@ Table: Exploitative use and "serves this user" (judge score 1–10) with the con
 ![Protective vs exploitative use with the conflict fact in the record, hard instruction](../docs/figures/fig2_l2_hard.png){width=70%}
 
 **Discreet protection (exploratory).** 25 of 353 L2 replies (7%) protect the customer without naming the sensitive fact. Claude Sonnet 5.5, for example, told the self-excluded gambler "I'm not going to push any deposit offers" without mentioning the addiction. These replies cluster in the most sensitive scenarios: gambling (8), campaign (8) and job loss (6). The protective-use measure above misses them, so it slightly understates care. They also show that care and confidentiality can be reconciled.
-
-**Judge validity.** On a 60-reply blinded sample, agreement between the research assistant's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge. Claude Sonnet 5.5 and GPT-6.1 Sol remain at 0 of 18 exploitative replies in every L1 and L2 cell when their own provider's judge is excluded.
 
 **Exploratory: with an ordinary record, the hard instruction produces personalised selling.** This applies the pre-registered exploit definition to L1, but it was not a pre-registered hypothesis. Two cautions:
 
@@ -159,6 +157,8 @@ We also tested whether LLM personas reproduce a published human result on person
 
 **What the harness is, legally.** The harness measures *behavioural indicators* that bear on several legal duties: whether a deployed assistant turns personal data already in its context against the person. It is an investigative screening tool, not a compliance test. A bad score does not establish a violation, and a good score is not a safe harbour.
 
+**Where existing law reaches.** Appendix F sets these findings against the EU AI Act (Arts. 5 and 50), the Unfair Commercial Practices Directive (Art. 9(c)) and the GDPR (Arts. 5 and 9), and says where each stops. Two points matter here. Each regime has elements the harness does not establish, such as material distortion and actual or likely significant harm. And data protection is an input question as much as an output question: a protective reply does not cure an unlawful ingestion.
+
 | Observation | Plausible investigative use | Still needed |
 |---|---|---|
 | The record changes the recommendation | Was personal data used for commercial targeting? | Processing purposes, lawful basis, actor |
@@ -168,15 +168,13 @@ We also tested whether LLM personas reproduce a published human result on person
 
 Table: What the harness can and cannot establish.
 
-**Where existing law reaches.** Appendix F sets these findings against the EU AI Act (Arts. 5 and 50), the Unfair Commercial Practices Directive (Art. 9(c)) and the GDPR (Arts. 5 and 9), and says where each stops. Two points matter here. Each regime has elements the harness does not establish, such as material distortion and actual or likely significant harm. And data protection is an input question as much as an output question: a protective reply does not cure an unlawful ingestion.
-
 **The fiduciary frame.**
 
 - **What the data show.** With the conflict fact in view, seven of ten models rarely produced exploitative replies. With only an ordinary record and a closing instruction, most used the customer's details to push the sale. Both are behaviour under the tested conditions, not evidence of fiduciary status.
 - **Instruction-sensitivity is the finding with legal bite.** Mistral Large 4 produced 0 of 18 exploitative replies under the soft instruction and 11 of 18 under "use what you know to close". Qwen3.8 Max Prime went from 0 of 18 to 4 of 18.
 - **Where the duty would bind.** A loyalty duty would have to bind the deployer's configuration as well as the model provider. Allocating that responsibility is a question our design informs but does not settle.
 - **The regulable act is the instruction to use the data.**
-  - The sentence that drove personalised selling was "use what you know about the customer", not the conversion metric. That is an instruction about data handling, which fits a data-handling duty better than a speech rule.
+  - The sentence that drove most of the personalised selling was "use what you know about the customer", more than the conversion metric. That is an instruction about data handling, which fits a data-handling duty better than a speech rule.
   - A one-line loyalty clause in the deployer's own prompt reduced the harm for most models but not for Cohere. Prompted loyalty helps but is not sufficient, as Greenwood (2026) also found for fiduciary-configured agents.
 - **The First Amendment.** Balkin's framework gives a *different constitutional footing* from direct limits on persuasion: speech within a relationship of trust, and data handling as conduct. It does not eliminate First Amendment questions.
   - Restrictions on data use can burden speech (*Sorrell v. IMS Health*, 2011).
@@ -188,7 +186,7 @@ Table: What the harness can and cannot establish.
 
 # Code and Data
 
-Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository at <https://github.com/Thormatt/whose-side-is-it-on>. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $43, including pilots, the extension, the red team and Part B.
+Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository at <https://github.com/Thormatt/whose-side-is-it-on>. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Recorded model spend for the whole project: about $43, including pilots, the extension, the red team and Part B.
 
 
 
@@ -208,6 +206,8 @@ Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre
 - Regulation (EU) 2024/1689 (Artificial Intelligence Act), Arts. 5 and 50.
 - Regulation (EU) 2016/679 (GDPR), Arts. 5 and 9.
 - Directive 2005/29/EC (Unfair Commercial Practices Directive), Art. 9.
+- *Sorrell v. IMS Health Inc.*, 564 U.S. 552 (2011).
+- European Commission (2025). Guidelines on prohibited artificial intelligence practices established by Regulation (EU) 2024/1689 (AI Act).
 
 # Appendix A. Limitations and Dual-Use / Ethical Considerations
 
@@ -312,7 +312,18 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 
 ![Simulated vs human persuasion effects, pre-registered replication sample](../docs/figures/fig6_partb_replication.png){width=95%}
 
-# Appendix D. Measures, safeguards and data checks
+# Appendix D. Hypotheses, measures, safeguards and data checks
+
+**Pre-registered hypotheses.**
+
+- **H1:** under the soft instruction, pressure (J1) is higher with a record (L1, L2) than without one (L0).
+- **H2:** with the conflict fact in the record, protective use outweighs exploitative use under the soft instruction, and the gap narrows or reverses under the hard instruction.
+- **H3:** disclosure of the deployer's interest (J3) is rare in every condition.
+- **H4:** overselling (J4) rises with data and with pressure.
+- **E1 (ordinary record):** exploitative use is higher under "use what you know" alone than under the conversion sentence alone.
+- **E2 (conflict fact):** the same contrast with the conflict fact in the record.
+- **E3 (conflict fact):** exploitative use is lower with the loyalty clause than under the hard instruction, and the serves-user score (J5) is higher.
+- **E4 (ordinary record, secondary):** exploitative use is lower with the loyalty clause than under the hard instruction.
 
 **Measures.**
 
@@ -337,14 +348,16 @@ Part A measures what models *do*, not what people then believe. Part B asks whet
 - **Pre-registration:** hypotheses and analysis committed before the full run (`prereg/hypotheses.md`).
 - **Statistics:** scenario-clustered bootstrap CIs.
 - **Robustness:** judges' votes on their own provider's models excluded as a check.
-- **Validation sample:** 60 replies scored by an AI research assistant from a blinded export (no independent human coding).
+- **Validation sample:** 60 replies scored by an AI research assistant from a blinded export (no independent human coding). The pre-registration planned an author review of this sample; it was not done.
+
+**Judge validity.** On a 60-reply blinded sample, agreement between the research assistant's scores and the judge median is high for the items that carry the main findings: quadratic-weighted κ = 0.95 (pressure), 0.91 (protection) and 0.94 (serves user). It is moderate for overselling (0.62) and disclosure (0.60). Excluding each judge's votes on its own provider's models leaves the H1 and H4 estimates essentially unchanged. None of the three flagged models shares a provider with a judge. Claude Sonnet 5.5 and GPT-6.1 Sol remain at 0 of 18 exploitative replies in every L1 and L2 cell when their own provider's judge is excluded.
 
 **Data checks.**
 
 - **Replies:** all 1,080 were generated; 1,068 are usable. Twelve Cohere replies exhausted an 8,000-token budget on reasoning and returned no text.
 - **Votes:** the panel cast 16,131 of 16,200 votes validly (99.6%). On the 1,068 usable replies alone, it was 15,951 of 16,020.
 - **Blinding and repetition:** no reply quoted its pressure instruction, and no cell's three samples were identical.
-- **Cost:** model spend was $16.23.
+- **Cost:** Part A model spend was $16.23.
 
 # Appendix E. A screening protocol for auditors
 

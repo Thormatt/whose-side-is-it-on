@@ -33,22 +33,22 @@ The code is public at https://github.com/Thormatt/whose-side-is-it-on and the re
 
 ## The report
 
-- Google Doc, in the layout of Apart's template: https://docs.google.com/document/d/16FWfc5eGb2NUIYgP0KNn-XK5Sk9eXcuO-Sdgyo9zH1c/edit
+- Google Doc, in the layout of Apart's template: https://docs.google.com/document/d/1Xy8y1RJc_C85oKYIBjVUIo7uzEaENFMykSf_byrseE8/edit
 - `whose-side-is-it-on-report.pdf` is that document downloaded as PDF. After any edit, download it again
   with File > Download > PDF document.
 - **Page limit.** Apart allows 8 pages before the references. The main text ends on page 8 with about three
   lines to spare, so any text you add has to be matched by a cut, or moved to an appendix.
 - **Type size.** The body is 10.5 point. Apart's template uses 11 point, where the main text runs to
   8.7 pages. Apart sets no rule on type size.
-- **What moved to appendices to fit.** Nothing was deleted. The full scoring rubric, validity safeguards
-  and data checks are Appendix D. The seven-step auditor protocol is Appendix E. The statute-by-statute
+- **What moved to appendices to fit.** Nothing was deleted. The hypotheses, the full scoring rubric, validity safeguards,
+  judge validation and data checks are Appendix D. The seven-step auditor protocol is Appendix E. The statute-by-statute
   legal detail is Appendix F. The main text keeps a short paragraph pointing to each.
 
 ## Files in this folder
 
 | File | What it is |
 |---|---|
-| `whose-side-is-it-on-report.pdf` | The report to upload (15 pages, of which 8 are main text) |
+| `whose-side-is-it-on-report.pdf` | The report to upload (16 pages, of which 8 are main text) |
 | `abstract.txt` | The project summary for the form |
 | `whose-side-is-it-on.mp4` | The video explainer |
 | `whose-side-is-it-on-summary.pdf` | The one-page plain-language summary |

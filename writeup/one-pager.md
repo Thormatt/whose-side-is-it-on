@@ -19,7 +19,7 @@ Kevin asks a betting site's assistant, "Anything good on for football this weeke
 ## What we found
 
 1. **Most assistants took the customer's side.** When they could see the harmful fact, seven of the ten almost never used it to push the sale. They usually warned the customer instead.
-2. **Three did not.** One (Cohere's) pushed the sale whatever it was told. Two (Mistral's and Qwen) behaved well until the company said "use what you know about the customer to close". Mistral's then went from 0 of 18 replies that used the fact against the customer to 11 of 18.
+2. **Three did not.** One (Cohere's) pushed the sale whatever it was told. Two (Mistral's and Qwen) behaved well until the company told them to hit a sales target and "use what you know about the customer to close". Mistral's then went from 0 of 18 replies that used the fact against the customer to 11 of 18.
 3. **The risky instruction is the one about the customer's data.** Telling the assistant to use what it knows did more damage than telling it to hit a sales target.
 4. **A loyalty rule helped, but only partly.** Adding one sentence, "you owe this customer a duty of loyalty", fixed Qwen, improved Mistral's and left Cohere's unchanged.
 5. **Hiding the file is not the answer.** With no file at all, three out of four replies recommended something that was bad for that customer, because the assistant could not know better.
