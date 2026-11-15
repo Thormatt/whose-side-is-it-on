@@ -23,7 +23,12 @@ const COMPONENTS: Record<string, React.FC> = {
   credits: Credits,
 };
 
+/** The music bed is generated and levelled under the voice by scripts/sound.py. */
+const hasMusic = scenes.some(({ id }) => hasAudio(id));
+
 export const Explainer: React.FC = () => (
+  <>
+    {hasMusic ? <Audio src={staticFile("audio/music.wav")} /> : null}
   <Series>
     {scenes.map(({ id }) => {
       const Component = COMPONENTS[id];
@@ -35,4 +40,5 @@ export const Explainer: React.FC = () => (
       );
     })}
   </Series>
+  </>
 );

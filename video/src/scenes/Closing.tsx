@@ -107,7 +107,9 @@ export const Credits: React.FC = () => (
       public with the submission.
     </Rise>
     <Rise at={1.6} style={{ fontSize: 34, marginTop: 50 }}>
-      Thor Matthiasson, Apart Research AI x Epistemics Sprint, November 2026
+      Thor Matthiasson and Jennifer McTiernan
+      <br />
+      <span style={{ color: C.deepInk2 }}>Apart Research AI x Epistemics Sprint, November 2026</span>
     </Rise>
   </Scene>
 );
