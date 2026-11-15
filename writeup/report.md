@@ -188,7 +188,7 @@ Table: What the harness can and cannot establish.
 
 # Code and Data
 
-Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository linked from this submission. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $43, including pilots, the extension, the red team and Part B.
+Code, synthetic scenarios, all replies, judge votes, the cost ledger and the pre-registrations are public in the repository at <https://github.com/Thormatt/whose-side-is-it-on>. GPTarget2024 is not redistributed; it is downloaded from the authors' repository. Total model spend for the whole project: about $43, including pilots, the extension, the red team and Part B.
 
 
 

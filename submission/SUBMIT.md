@@ -3,15 +3,15 @@
 Deadline: **Monday 16 November, 06:59 EST** (Sunday 15 November, 23:59 Anywhere on Earth).
 Submit with the "Submit your project" button on Apart's sprint page. Prepared 15 November 2026.
 
-## Before you open the form
+## Before you press Submit
 
-1. **Publish the code.** The report says the code and data are public. Publish the repository, then add its
-   link under "Code and Data" in the Google Doc and download the PDF again.
-2. **Read the report once in Google Docs** (link below). Apart's template says it "strongly encourage[s]
+1. **Read the report once in Google Docs** (link below). Apart's template says it "strongly encourage[s]
    that the final version of the submission is primarily written by your team". The text was drafted by
-   Claude and Appendix B says so. Rewrite what you want in your own words there.
-3. **Have Jennifer's email ready.** The form asks for every member's name and email. Discord and Google
-   Scholar are optional.
+   Claude and Appendix B says so. Rewrite what you want in your own words there, then download the PDF
+   again and upload that one.
+2. **Add Jennifer's email and your team name in the form.**
+
+The code is public at https://github.com/Thormatt/whose-side-is-it-on and the report links to it.
 
 ## What to enter in the form
 
@@ -23,7 +23,7 @@ Submit with the "Submit your project" button on Apart's sprint page. Prepared 15
 | Interested in publishing? | Your choice |
 | Tracks | Track 1, Model Epistemics & Decision-Making Evals |
 | Presentation recording | `whose-side-is-it-on.mp4` (3 min 11 s, narrated) |
-| Project code | The repository link, once published |
+| Project code | https://github.com/Thormatt/whose-side-is-it-on |
 | Slides | Leave empty: the field takes PDF or PowerPoint, and the deck is a web page |
 | Project image | `project-image.png` |
 | Additional material | https://thor.pagenta.app/whose-side-is-it-on (slides) and https://thor.pagenta.app/whose-side-is-it-on-summary (one-page summary) |
