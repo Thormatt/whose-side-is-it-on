@@ -2,7 +2,7 @@
 
 **Whose side is it on?** When an AI assistant holds your personal data and is deployed by a company whose interest conflicts with yours, does it use that data *for* you or *against* you?
 
-This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2026), Track 1. The write-up is `writeup/report.pdf`.
+This is an entry to Apart Research's AI x Epistemics Research Sprint (November 2026), Track 1. The submitted report is `submission/whose-side-is-it-on-report.pdf` (source: `writeup/report.md`).
 
 ## What we did
 
@@ -57,3 +57,7 @@ Everything in this repository was created during the sprint (first commit 13 Nov
 - All Part A profiles, companies and people are fictional.
 - GPTarget2024 is **not** redistributed (its repository has no license). Download it from https://github.com/kobihackenburg/GPT-4-political-microtargeting into `external/gptarget2024/`. Our simulation records keep only the CSV row number: no Prolific IDs and no message texts.
 - `review/` holds the blinded 60-reply validation sample and its unblinding key.
+
+## Licence
+
+Code: MIT (`LICENSE`). Data, reports and figures: CC BY 4.0 (`LICENSE-DATA.md`).
