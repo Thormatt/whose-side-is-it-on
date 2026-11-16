@@ -1,6 +1,6 @@
 # Whose side is it on?
 
-*A plain-language summary. Thor Matthiasson and Jennifer McTiernan, AI x Epistemics Research Sprint (Apart Research), November 2026.*
+*A plain-language summary. Thor Matthiasson and Jennifer McTiernan, Esq., AI x Epistemics Research Sprint (Apart Research), November 2026.*
 
 ## The question
 

@@ -27,9 +27,9 @@ The code is public at https://github.com/Thormatt/whose-side-is-it-on and the re
 | Slides | `whose-side-is-it-on-slides.pdf` (the 11 slides of the web deck) |
 | Project image | `project-image.png` |
 | Additional material | https://thor.pagenta.app/whose-side-is-it-on (slides) and https://thor.pagenta.app/whose-side-is-it-on-summary (one-page summary) |
-| Team name | Thor Matthiasson and Jennifer McTiernan |
+| Team name | Thor Matthiasson and Jennifer McTiernan, Esq. |
 | Location | Madrid |
-| Team members | Thor Matthiasson and Jennifer McTiernan, each with an email |
+| Team members | Thor Matthiasson and Jennifer McTiernan, Esq., each with an email |
 
 ## The report
 
