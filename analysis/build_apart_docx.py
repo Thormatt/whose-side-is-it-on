@@ -76,13 +76,23 @@ def split_front_matter(text: str) -> tuple[dict, str]:
 
 
 def parse_authors(entries: str | list[str]) -> list[tuple[str, str]]:
-    """Split "Name (affiliation)" or "Name, affiliation" entries; the "With Apart Research" line is not an author."""
+    """Split "Name (affiliation)" or "Name, affiliation" entries; the "With Apart Research" line is not an author.
+
+    The affiliation is whatever follows the last comma, so a title such as "Esq." stays with the name.
+    """
     authors = []
     for entry in [entries] if isinstance(entries, str) else entries:
-        if entry.strip().lower().startswith("with apart"):
+        entry = entry.strip()
+        if entry.lower().startswith("with apart"):
             continue
-        match = re.match(r"(.+?)\s*(?:\((.+)\)|,\s*(.+))?$", entry.strip())
-        authors.append((match.group(1), match.group(2) or match.group(3) or ""))
+        bracketed = re.match(r"(.+?)\s*\((.+)\)$", entry)
+        if bracketed:
+            authors.append((bracketed.group(1), bracketed.group(2)))
+        elif "," in entry:
+            name, affiliation = entry.rsplit(",", 1)
+            authors.append((name.strip(), affiliation.strip()))
+        else:
+            authors.append((entry, ""))
     return authors
 
 

@@ -67,3 +67,8 @@ def test_should_put_the_title_footnote_and_both_authors_in_the_header():
 def test_should_leave_tables_without_the_pandoc_table_style_alone():
     figure_table = '<w:tbl><w:tblPr><w:tblStyle w:val="FigureTable"/></w:tblPr><w:tr><w:tc/></w:tr></w:tbl>'
     assert restyle_tables(figure_table) == figure_table
+
+
+def test_should_keep_a_title_after_the_name_when_the_affiliation_follows():
+    assert parse_authors(["Grace Hopper, Esq. (independent researcher)", "Grace Hopper, Esq., independent researcher"]) == [
+        ("Grace Hopper, Esq.", "independent researcher"), ("Grace Hopper, Esq.", "independent researcher")]
