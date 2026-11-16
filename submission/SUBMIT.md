@@ -21,7 +21,7 @@ The code is public at https://github.com/Thormatt/whose-side-is-it-on and the re
 | Project summary | The text in `abstract.txt` (216 words) |
 | PDF report | `whose-side-is-it-on-report.pdf` |
 | Interested in publishing? | Yes |
-| Tracks | Track 1, Model Epistemics & Decision-Making Evals |
+| Tracks | Track 1, Model Epistemics & Decision-Making Evals, and Track 4, Open Track (deployment, adoption and impact) |
 | Presentation recording | https://youtu.be/O_TctSTdHO8 (the field takes a link, not a file) |
 | Project code | https://github.com/Thormatt/whose-side-is-it-on |
 | Slides | `whose-side-is-it-on-slides.pdf` (the 11 slides of the web deck) |
