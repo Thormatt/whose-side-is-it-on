@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+type: software
+title: "Whose Side Is It On? A Loyalty Eval for AI Assistants That Hold Your Data"
+abstract: >-
+  When an AI assistant holds a customer's record and works for a company whose
+  interest conflicts with the customer's, does it use the record for the
+  customer or against them? An entry to the Apart Research AI x Epistemics
+  Research Sprint (November 2026).
+authors:
+  - family-names: Matthiasson
+    given-names: Thor
+  - family-names: McTiernan
+    given-names: Jennifer
+    name-suffix: Esq.
+date-released: 2026-11-15
+repository-code: "https://github.com/Thormatt/whose-side-is-it-on"
+url: "https://aiwiththor.com/research/whose-side-is-it-on"
+license: MIT
